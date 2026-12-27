@@ -1,8 +1,18 @@
-# SJF Tesis v2.9.0
+# SJF Tesis v2.10.0
 
 App Android para consultar el Semanario Judicial de la Federación.
 
-## Novedades de esta versión (2.9.0)
+## Novedades de esta versión (2.10.0)
+
+### 📄 PDF con el nuevo diseño
+- **Todos los documentos** —tesis, ejecutorias, votos, expedientes y compilaciones— llevan ahora el diseño de la app: logotipo, tipo y clave arriba, rubro destacado y ficha de localización clara
+- **La misma letra que la app**: Source Serif 4 para el texto y Source Sans 3 para los datos. Va incluida en cada archivo, así que el PDF se ve igual en cualquier teléfono, computadora o impresora
+- **Colores con significado**: dorado para la jurisprudencia, azul para lo que se puede tocar
+- **Forma de citar** en un recuadro, fácil de ubicar y copiar, e índices más legibles en expedientes y compilaciones
+- Los archivos siguen siendo ligeros: solo se incluyen las letras que usa cada documento, unos 20 KB más por archivo
+- Se conservan los marcadores, los enlaces al sitio oficial y el índice vinculado
+
+## Novedades de la versión 2.9.0
 
 ### 🎨 Nuevo diseño
 - **Ícono nuevo**: una balanza cuyo brazo es un libro abierto. En Android 13 o posterior también se adapta al color de tus íconos temáticos

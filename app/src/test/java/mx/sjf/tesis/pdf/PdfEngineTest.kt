@@ -34,11 +34,33 @@ class PdfEngineTest {
     }
 
     @Test
-    fun metricasTimes() {
-        assertEquals(4.44f, PdfFont.ROMAN.ancho("a", 10f), 0.001f)
-        assertEquals(5.0f, PdfFont.BOLD.ancho("a", 10f), 0.001f)
-        assertEquals(2.5f, PdfFont.ROMAN.anchoEspacio(10f), 0.001f)
-        assertEquals(PdfFont.ROMAN.ancho("a", 10f), PdfFont.ROMAN.ancho("á", 10f), 0.001f)
+    fun fuentes_cubrenWinAnsi() {
+        for (f in PdfFont.entries) for (codigo in 33..255) {
+            val c = WinAnsi.unicode(codigo) ?: continue
+            assertTrue("${f.nombrePs}: «$c»", f.ttf.anchos[codigo] > 0 || c == '\u00AD')
+        }
+        assertEquals(PdfFont.SERIF.ancho("a", 10f), PdfFont.SERIF.ancho("á", 10f), 0.001f)
+    }
+
+    @Test
+    fun interletraje_acercaLosParesDelRubro() {
+        val f = PdfFont.SERIF_SEMI
+        assertTrue(f.ancho("AV", 10f) < f.ancho("A", 10f) + f.ancho("V", 10f))
+        assertEquals(PdfFont.SERIF.ancho("A", 10f) + PdfFont.SERIF.ancho("V", 10f), PdfFont.SERIF.ancho("AV", 10f), 0.001f)
+    }
+
+    @Test
+    fun fuenteReducida_soloLasLetrasUsadas() {
+        val completa = PdfFont.SERIF.ttf
+        val usados = BooleanArray(256).also { u -> for (b in WinAnsi.codificar("ñandú")) u[b.toInt() and 0xFF] = true }
+        val reducida = completa.subconjunto(usados)
+        assertTrue("${reducida.size} bytes", reducida.size < 7_000)
+        // Sigue siendo una fuente legible, con los mismos anchos.
+        assertArrayEquals(completa.anchos, FuenteTtf(reducida).anchos)
+        // La suma de control de un archivo TrueType completo es siempre esta.
+        var suma = 0
+        for (i in reducida.indices) suma += (reducida[i].toInt() and 0xFF) shl (24 - 8 * (i % 4))
+        assertEquals(0xB1B0AFBA.toInt(), suma)
     }
 
     // ── Validez del archivo ──
@@ -98,7 +120,7 @@ class PdfEngineTest {
         val (pdf, paginas) = escribir(DocumentosPdf.tesis(tesis, listOf(ejecutoria), listOf(voto)))
         assertEquals(paginas, validar(pdf))
         assertTrue("una tesis cabe en pocas páginas: $paginas", paginas in 1..3)
-        assertTrue("sin fuentes incrustadas el archivo es chico: ${pdf.size}", pdf.size < 15_000)
+        assertTrue("las fuentes van reducidas a lo que se usa: ${pdf.size}", pdf.size < 60_000)
         assertEquals("Tesis_P-J-2-2006_175940.pdf", DocumentosPdf.tesis(tesis).nombreArchivo)
     }
 
@@ -107,7 +129,7 @@ class PdfEngineTest {
         val (pdf, paginas) = escribir(DocumentosPdf.ejecutoria(ejecutoria, tesis))
         assertEquals(paginas, validar(pdf))
         assertTrue("400 párrafos ocupan muchas páginas: $paginas", paginas > 30)
-        // Tamaño por página muy por debajo de un PDF con fuentes incrustadas.
+        // Las fuentes se incrustan una sola vez: el costo por página es solo el del texto.
         assertTrue("${pdf.size / paginas} bytes por página", pdf.size / paginas < 4_000)
         // Los encabezados en mayúsculas forman el índice lateral (marcadores).
         assertTrue(String(pdf, Charsets.ISO_8859_1).contains("/Type /Outlines"))
@@ -148,6 +170,34 @@ class PdfEngineTest {
         assertEquals(paginas, validar(pdf))
     }
 
+    /** Texto de cada página, sin comprimir y sin los ajustes de interletraje. */
+    private fun textoDe(pdf: ByteArray): String {
+        val s = String(pdf, Charsets.ISO_8859_1)
+        return Regex("""<< /Length (\d+) /Filter /FlateDecode >>\nstream\n""").findAll(s).joinToString("\n") { m ->
+            val inicio = m.range.last + 1
+            val flujo = java.util.zip.InflaterInputStream(pdf.inputStream(inicio, m.groupValues[1].toInt()))
+            String(flujo.readBytes(), Charsets.ISO_8859_1).replace(Regex("""\)-?\d+\("""), "")
+        }
+    }
+
+    @Test
+    fun voto_primerParrafoLargoNoSeVuelveTitulo() {
+        val corto = textoDe(escribir(DocumentosPdf.voto(voto)).first)
+        assertEquals(1, Regex("Voto paralelo del Ministro").findAll(corto).count())
+        val largo = textoDe(escribir(DocumentosPdf.voto(voto.copy(texto = "<p>Disiento. ${parrafoLargo.repeat(6)}</p>"))).first)
+        assertTrue("el título sale del registro", largo.contains("Voto paralelo del Ministro"))
+        assertTrue("el párrafo va como texto", Regex("""/F1 10 Tf \[\(Disiento""").containsMatchIn(largo))
+    }
+
+    @Test
+    fun tipo_doradoSoloEnJurisprudencia() {
+        val dorado = "${Tono.FONDO_DORADO.rgb} rg"
+        assertTrue(textoDe(escribir(DocumentosPdf.tesis(tesis)).first).contains(dorado))
+        val aislada = textoDe(escribir(DocumentosPdf.tesis(tesis.copy(tipo = "Tesis Aislada"))).first)
+        assertFalse(aislada.contains(dorado))
+        assertTrue(aislada.contains("Tesis aislada"))
+    }
+
     @Test
     fun tesis_enlacesAlSitioOficialYMarcadores() {
         val (pdf, _) = escribir(DocumentosPdf.tesis(tesis, listOf(ejecutoria), listOf(voto)))
@@ -160,6 +210,13 @@ class PdfEngineTest {
         for (m in listOf("Rubro y texto", "Precedente de la tesis", "Votos", "Forma de citar")) {
             assertTrue(m, s.contains("/Title ${PdfWriter.textoPdf(m)}"))
         }
+    }
+
+    @Test
+    fun fuentesIncrustadas_unaVezYSoloLasUsadas() {
+        val s = String(escribir(DocumentosPdf.ejecutoria(ejecutoria, tesis)).first, Charsets.ISO_8859_1)
+        assertEquals(4, Regex("/FontFile2 ").findAll(s).count())
+        assertFalse("todas van incrustadas", s.contains("/Subtype /Type1"))
     }
 
     @Test

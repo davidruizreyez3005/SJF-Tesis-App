@@ -11,11 +11,11 @@ import java.util.zip.Deflater
  * Escritor PDF 1.4 mínimo y en flujo: cada página se comprime y se escribe al
  * momento, así que la memoria no crece con el tamaño del documento.
  *
- * Usa las fuentes estándar Times (sin incrustar) con WinAnsiEncoding, y admite
- * marcadores (índice lateral del lector), vínculos internos y metadatos.
+ * Incrusta las fuentes reducidas a las letras usadas, con WinAnsiEncoding, y
+ * admite marcadores (índice lateral del lector), vínculos y metadatos.
  *
- * Uso: [reservarPaginas] con el total, luego [escribirPagina] en orden y por
- * último [cerrar] con los marcadores.
+ * Uso: [reservarPaginas] con el total, luego [escribirPagina] en orden (con
+ * [usar] para cada texto dibujado) y por último [cerrar] con los marcadores.
  */
 class PdfWriter(private val salida: OutputStream) {
 
@@ -40,7 +40,8 @@ class PdfWriter(private val salida: OutputStream) {
 
     private val catalogo = reservar()
     private val arbolPaginas = reservar()
-    private val fuentes = PdfFont.entries.associateWith { reservar() }
+    private val recursos = reservar()
+    private val usados = PdfFont.entries.associateWith { BooleanArray(256) }
     private var paginas: IntArray = IntArray(0)
     private var escritas = 0
     private var anchoPagina = 612f
@@ -50,9 +51,6 @@ class PdfWriter(private val salida: OutputStream) {
         escribir("%PDF-1.4\n")
         // Comentario binario: avisa a los programas de transferencia que el archivo es binario.
         escribirBytes(byteArrayOf('%'.code.toByte(), 0xE2.toByte(), 0xE3.toByte(), 0xCF.toByte(), 0xD3.toByte(), '\n'.code.toByte()))
-        for ((fuente, numero) in fuentes) {
-            objeto(numero, "<< /Type /Font /Subtype /Type1 /BaseFont /${fuente.nombrePs} /Encoding /WinAnsiEncoding >>")
-        }
     }
 
     /** Reserva los números de objeto de todas las páginas (los vínculos pueden apuntar hacia adelante). */
@@ -63,15 +61,16 @@ class PdfWriter(private val salida: OutputStream) {
         altoPagina = alto
     }
 
+    /** Anota las letras que se dibujan, para incluirlas en la fuente incrustada. */
+    fun usar(fuente: PdfFont, texto: ByteArray) {
+        val u = usados.getValue(fuente)
+        for (b in texto) u[b.toInt() and 0xFF] = true
+    }
+
     /** Escribe la siguiente página: [contenido] son operadores PDF sin comprimir. */
     fun escribirPagina(contenido: ByteArray, vinculos: List<Vinculo> = emptyList()) {
         check(escritas < paginas.size) { "Se escribieron más páginas de las reservadas" }
-        val comprimido = deflate(contenido)
-        val flujo = reservar()
-        iniciarObjeto(flujo)
-        escribir("<< /Length ${comprimido.size} /Filter /FlateDecode >>\nstream\n")
-        escribirBytes(comprimido)
-        escribir("\nendstream\nendobj\n")
+        val flujo = flujo(contenido)
 
         val anotaciones = vinculos.map { v ->
             val n = reservar()
@@ -83,12 +82,11 @@ class PdfWriter(private val salida: OutputStream) {
             )
             n
         }
-        val recursos = fuentes.entries.joinToString(" ") { (f, n) -> "/${f.recurso} $n 0 R" }
         val annots = if (anotaciones.isEmpty()) "" else " /Annots [${anotaciones.joinToString(" ") { "$it 0 R" }}]"
         objeto(
             paginas[escritas],
             "<< /Type /Page /Parent $arbolPaginas 0 R /MediaBox [0 0 ${num(anchoPagina)} ${num(altoPagina)}] " +
-                "/Resources << /Font << $recursos >> >> /Contents $flujo 0 R$annots >>"
+                "/Resources $recursos 0 R /Contents $flujo 0 R$annots >>"
         )
         escritas++
     }
@@ -100,6 +98,8 @@ class PdfWriter(private val salida: OutputStream) {
             arbolPaginas,
             "<< /Type /Pages /Count ${paginas.size} /Kids [${paginas.joinToString(" ") { "$it 0 R" }}] >>"
         )
+
+        escribirFuentes()
 
         val raizMarcadores = if (marcadores.isEmpty()) null else escribirMarcadores(marcadores)
 
@@ -125,6 +125,40 @@ class PdfWriter(private val salida: OutputStream) {
         escribir(xref.toString())
         escribir("trailer\n<< /Size $total /Root $catalogo 0 R /Info $info 0 R >>\nstartxref\n$inicioXref\n%%EOF\n")
         salida.flush()
+    }
+
+    // ── Fuentes ──
+
+    private fun escribirFuentes() {
+        val numeros = usados.filterValues { u -> u.any { it } }.map { (f, u) -> f to escribirFuente(f, u) }
+        objeto(recursos, "<< /Font << ${numeros.joinToString(" ") { (f, n) -> "/${f.recurso} $n 0 R" }} >> >>")
+    }
+
+    private fun escribirFuente(f: PdfFont, u: BooleanArray): Int {
+        val ttf = f.ttf
+        val reducida = ttf.subconjunto(u)
+        val archivo = flujo(reducida, " /Length1 ${reducida.size}")
+        // Prefijo de seis letras: indica que la fuente está incompleta.
+        var h = u.contentHashCode().toLong() and 0xFFFFFFFFL
+        val prefijo = String(CharArray(6) { val c = 'A' + (h % 26).toInt(); h /= 26; c })
+        val nombre = "$prefijo+${f.nombrePs}"
+        val descriptor = reservar()
+        objeto(
+            descriptor,
+            "<< /Type /FontDescriptor /FontName /$nombre /Flags ${if (f.serif) 34 else 32} /FontBBox [${ttf.caja.joinToString(" ")}] " +
+                "/ItalicAngle 0 /Ascent ${ttf.ascendente} /Descent ${ttf.descendente} /CapHeight ${ttf.alturaMayusculas} " +
+                "/StemV ${if (f.seminegra) 120 else 80} /FontFile2 $archivo 0 R >>"
+        )
+        val primero = u.indexOf(true)
+        val ultimo = u.lastIndexOf(true)
+        val anchos = (primero..ultimo).joinToString(" ") { if (u[it]) ttf.anchos[it].toString() else "0" }
+        val fuente = reservar()
+        objeto(
+            fuente,
+            "<< /Type /Font /Subtype /TrueType /BaseFont /$nombre /Encoding /WinAnsiEncoding " +
+                "/FirstChar $primero /LastChar $ultimo /Widths [$anchos] /FontDescriptor $descriptor 0 R >>"
+        )
+        return fuente
     }
 
     // ── Marcadores (outline) ──
@@ -170,6 +204,17 @@ class PdfWriter(private val salida: OutputStream) {
         iniciarObjeto(n)
         escribir(cuerpo)
         escribir("\nendobj\n")
+    }
+
+    /** Escribe un flujo comprimido y devuelve su número de objeto. */
+    private fun flujo(datos: ByteArray, extra: String = ""): Int {
+        val comprimido = deflate(datos)
+        val n = reservar()
+        iniciarObjeto(n)
+        escribir("<< /Length ${comprimido.size} /Filter /FlateDecode$extra >>\nstream\n")
+        escribirBytes(comprimido)
+        escribir("\nendstream\nendobj\n")
+        return n
     }
 
     private fun escribir(s: String) = escribirBytes(s.toByteArray(Charsets.ISO_8859_1))
