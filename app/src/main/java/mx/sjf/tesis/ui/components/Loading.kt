@@ -1,5 +1,6 @@
 package mx.sjf.tesis.ui.components
 
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -43,14 +44,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import mx.sjf.tesis.ui.theme.isDark
 
 /** Cepillo shimmer animado para skeletons de carga. */
 @Composable
 fun shimmerBrush(): Brush {
-    val dark = isDark()
-    val base = if (dark) Color(0xFF1B3A5C) else Color(0xFFE4EAF1)
-    val highlight = if (dark) Color(0xFF2A537E) else Color(0xFFF5F8FC)
+    val base = MaterialTheme.colorScheme.surfaceVariant
+    val highlight = MaterialTheme.colorScheme.outlineVariant
     val transition = rememberInfiniteTransition(label = "shimmer")
     val progress by transition.animateFloat(
         0f, 1f,
@@ -69,35 +68,23 @@ fun ShimmerBox(modifier: Modifier, corner: Dp = 8.dp) {
     Box(modifier.clip(RoundedCornerShape(corner)).background(shimmerBrush()))
 }
 
-/** Skeleton completo de tarjeta de tesis en carga. */
+/** Hueco de las tesis mientras llegan, con la misma forma que [ResultCard]. */
 @Composable
 fun ResultSkeleton() {
-    repeat(3) {
-        Card(
-            shape = RoundedCornerShape(14.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(Modifier.padding(14.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    ShimmerBox(Modifier.height(18.dp).width(64.dp), 6.dp)
-                    ShimmerBox(Modifier.height(18.dp).width(84.dp), 6.dp)
-                    ShimmerBox(Modifier.height(18.dp).width(56.dp), 6.dp)
-                }
-                Spacer(Modifier.height(12.dp))
-                ShimmerBox(Modifier.fillMaxWidth().height(15.dp))
-                Spacer(Modifier.height(7.dp))
-                ShimmerBox(Modifier.fillMaxWidth(0.75f).height(15.dp))
-                Spacer(Modifier.height(12.dp))
-                ShimmerBox(Modifier.fillMaxWidth().height(11.dp))
-                Spacer(Modifier.height(6.dp))
-                ShimmerBox(Modifier.fillMaxWidth(0.88f).height(11.dp))
-                Spacer(Modifier.height(6.dp))
-                ShimmerBox(Modifier.fillMaxWidth(0.5f).height(11.dp))
+    repeat(4) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = Margen, vertical = 18.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ShimmerBox(Modifier.height(20.dp).width(96.dp), 4.dp)
+                ShimmerBox(Modifier.height(20.dp).width(120.dp), 4.dp)
             }
+            Spacer(Modifier.height(14.dp))
+            ShimmerBox(Modifier.fillMaxWidth().height(16.dp), 4.dp)
+            Spacer(Modifier.height(8.dp))
+            ShimmerBox(Modifier.fillMaxWidth(0.7f).height(16.dp), 4.dp)
+            Spacer(Modifier.height(14.dp))
+            ShimmerBox(Modifier.fillMaxWidth(0.55f).height(11.dp), 4.dp)
         }
-        Spacer(Modifier.height(12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -117,13 +104,7 @@ fun EmptyState(
             .padding(horizontal = 40.dp, vertical = 44.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
-            Modifier.size(80.dp).clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f), modifier = Modifier.size(32.dp))
-        }
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
         Spacer(Modifier.height(16.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Spacer(Modifier.height(5.dp))
@@ -135,7 +116,7 @@ fun EmptyState(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(20.dp))
-            androidx.compose.material3.OutlinedButton(onClick = onAction) { Text(actionLabel) }
+            OutlineButton(actionLabel, onClick = onAction)
         }
     }
 }

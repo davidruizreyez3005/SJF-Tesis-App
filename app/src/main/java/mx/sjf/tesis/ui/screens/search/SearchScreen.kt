@@ -1,5 +1,12 @@
 package mx.sjf.tesis.ui.screens.search
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.automirrored.outlined.ArrowForward
+import androidx.compose.ui.graphics.Color
+import mx.sjf.tesis.ui.components.OutlineButton
+import mx.sjf.tesis.ui.components.FormaChip
+import mx.sjf.tesis.ui.components.FormaControl
+import mx.sjf.tesis.ui.components.Margen
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.expandVertically
@@ -51,7 +58,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -66,7 +72,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
@@ -82,8 +87,7 @@ import androidx.compose.ui.unit.dp
 import mx.sjf.tesis.data.model.HistoryEntry
 import mx.sjf.tesis.ui.components.BrandMark
 import mx.sjf.tesis.ui.components.EmptyState
-import mx.sjf.tesis.ui.components.GoldButton
-import mx.sjf.tesis.ui.components.GoldDivider
+import mx.sjf.tesis.ui.components.PrimaryButton
 import mx.sjf.tesis.ui.components.PillChip
 import mx.sjf.tesis.ui.components.PullToRefreshLayout
 import mx.sjf.tesis.ui.components.ResultCard
@@ -117,14 +121,7 @@ fun SearchScreen(vm: AppViewModel, listState: LazyListState) {
     val savedRegistro = remember(saved) { saved.map { it.registro }.toSet() }
 
     Column(Modifier.fillMaxSize()) {
-        Column(
-            Modifier.background(
-                // Degradado sutil tipo "papel premium" detrás del encabezado.
-                Brush.verticalGradient(
-                    listOf(MaterialTheme.colorScheme.surface, MaterialTheme.colorScheme.background)
-                )
-            )
-        ) {
+        Column {
             HeaderRow(
                 selectionMode = state.selectionMode,
                 selectedCount = state.selected.size,
@@ -153,11 +150,11 @@ fun SearchScreen(vm: AppViewModel, listState: LazyListState) {
                 Text(
                     "Toca las tesis que quieras incluir en la descarga",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(start = Margen, end = Margen, bottom = 10.dp)
                 )
             }
-            GoldDivider(Modifier.fillMaxWidth())
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
         if (state.searched && !state.loading) {
             ResultsHeader(state, onSort = vm::setSort, onRetry = vm::refresh)
@@ -178,7 +175,7 @@ fun SearchScreen(vm: AppViewModel, listState: LazyListState) {
         ) {
             Crossfade(targetState = phase, label = "fases") { p ->
                 when (p) {
-                    "loading" -> Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) { ResultSkeleton() }
+                    "loading" -> Column { ResultSkeleton() }
                     "idle" -> SearchIdle(
                         recent = history.take(5),
                         onSearch = { focus.clearFocus(); vm.search(it) }
@@ -245,8 +242,7 @@ private fun ResultsList(
 
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         items(state.results, key = { it.registro }) { tesis ->
             Box(Modifier.animateItemPlacement()) {
@@ -280,7 +276,7 @@ private fun ResultsList(
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp)
             )
         }
     }
@@ -296,7 +292,7 @@ private fun HeaderRow(
     onSelectAll: () -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().height(64.dp).padding(start = 16.dp, end = 4.dp, top = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = if (selectionMode) 8.dp else Margen, end = 8.dp, top = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (selectionMode) {
@@ -311,7 +307,6 @@ private fun HeaderRow(
                     else -> "$selectedCount seleccionadas"
                 },
                 style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
             IconButton(onClick = onSelectAll) {
@@ -322,13 +317,12 @@ private fun HeaderRow(
                 )
             }
         } else {
-            BrandMark(size = 40.dp)
+            BrandMark(size = 38.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     "SJF Tesis",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold
+                    style = MaterialTheme.typography.titleLarge
                 )
                 Text(
                     "Semanario Judicial de la Federación",
@@ -356,7 +350,7 @@ private fun SearchBarRow(query: String, onQueryChange: (String) -> Unit, onSearc
     // Campo + botón «Buscar» visible: no todos usan la tecla de búsqueda del
     // teclado. Con el campo vacío, buscar muestra las tesis más recientes.
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = Margen, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         OutlinedTextField(
@@ -372,7 +366,7 @@ private fun SearchBarRow(query: String, onQueryChange: (String) -> Unit, onSearc
                 )
             },
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
+            shape = FormaControl,
             leadingIcon = { Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailingIcon = {
                 if (query.isNotEmpty()) {
@@ -385,16 +379,16 @@ private fun SearchBarRow(query: String, onQueryChange: (String) -> Unit, onSearc
             keyboardActions = KeyboardActions(onSearch = { onSearch() }),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = MaterialTheme.colorScheme.primary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                unfocusedBorderColor = Color.Transparent,
+                focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                 cursorColor = MaterialTheme.colorScheme.primary,
                 focusedTextColor = MaterialTheme.colorScheme.onSurface,
                 unfocusedTextColor = MaterialTheme.colorScheme.onSurface
             )
         )
         Spacer(Modifier.width(10.dp))
-        GoldButton(
+        PrimaryButton(
             text = "Buscar",
             onClick = onSearch,
             // Misma altura que el campo (56dp) para que se lean como una sola pieza.
@@ -412,7 +406,7 @@ private fun FilterRow(
     onMateria: (MateriaFilter) -> Unit
 ) {
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = Margen, end = Margen, top = 2.dp, bottom = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         DropdownChip(
@@ -459,16 +453,16 @@ private fun <T> DropdownChip(
     onSelect: (T) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val fg = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val fg = if (active) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
     Box {
         Row(
             Modifier
-                .clip(RoundedCornerShape(50))
-                .background(if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant)
+                .clip(FormaChip)
+                .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
                 .border(
                     1.dp,
-                    if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.7f) else MaterialTheme.colorScheme.outline,
-                    RoundedCornerShape(50)
+                    if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.outline,
+                    FormaChip
                 )
                 .clickable { expanded = true }
                 .padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
@@ -500,7 +494,7 @@ private fun <T> DropdownChip(
 private fun ResultsHeader(state: SearchState, onSort: (SortMode) -> Unit, onRetry: () -> Unit) {
     val fmt = remember { NumberFormat.getIntegerInstance(esMx) }
     Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
+        Modifier.fillMaxWidth().padding(start = Margen, end = 12.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(buildAnnotatedString {
@@ -510,30 +504,32 @@ private fun ResultsHeader(state: SearchState, onSort: (SortMode) -> Unit, onRetr
             }
             append(if (total == 1) " resultado" else " resultados")
         }, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        if (!state.live) {
-            Spacer(Modifier.width(10.dp))
-            OfflineBadge(retrying = state.refreshing, onClick = onRetry)
-        }
         Spacer(Modifier.weight(1f))
         SortMenu(current = state.sort, onSort = onSort)
+    }
+    if (!state.live) {
+        OfflineBadge(
+            retrying = state.refreshing, onClick = onRetry,
+            modifier = Modifier.padding(start = Margen, end = Margen, bottom = 8.dp)
+        )
     }
 }
 
 /** Aviso de que los resultados vienen de la base local; tocarlo reintenta. */
 @Composable
-private fun OfflineBadge(retrying: Boolean, onClick: () -> Unit) {
+private fun OfflineBadge(retrying: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val color = semanticColor(WarnYellow)
     Row(
-        Modifier
-            .clip(RoundedCornerShape(50))
+        modifier
+            .clip(FormaChip)
             .background(WarnYellow.copy(alpha = 0.14f))
             .clickable(enabled = !retrying, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 4.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(Icons.Outlined.CloudOff, null, tint = color, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(6.dp))
-        Text(if (retrying) "Reconectando…" else "Sin conexión · Reintentar", style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.SemiBold)
+        Text(if (retrying) "Reconectando…" else "Sin conexión · Reintentar", style = MaterialTheme.typography.labelMedium, color = color, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -570,52 +566,53 @@ private fun SortMenu(current: SortMode, onSort: (SortMode) -> Unit) {
 @Composable
 private fun SearchIdle(recent: List<HistoryEntry>, onSearch: (String) -> Unit) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 24.dp)
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Margen, vertical = 20.dp)
     ) {
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            BrandMark(size = 64.dp)
-            Spacer(Modifier.height(18.dp))
-            Text(
-                "Consulta el Semanario Judicial",
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "Tesis y jurisprudencias de la Suprema Corte de Justicia de la Nación y de los tribunales federales.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            Spacer(Modifier.height(20.dp))
-            GoldButton(
-                "Ver tesis más recientes",
-                onClick = { onSearch("") },
-                modifier = Modifier.fillMaxWidth()
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(FormaControl)
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .clickable { onSearch("") }
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Ver tesis más recientes",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    "Lo último publicado por la Suprema Corte y los tribunales federales",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Icon(
+                Icons.AutoMirrored.Outlined.ArrowForward, null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(20.dp)
             )
         }
         if (recent.isNotEmpty()) {
             SectionLabel("Búsquedas recientes")
-            Column(
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
-            ) {
+            Column(Modifier.fillMaxWidth()) {
                 recent.forEachIndexed { i, entry ->
-                    if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                    if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .clickable { onSearch(entry.query) }
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                            .padding(vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(12.dp))
                         Text(
                             entry.query,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.bodyLarge,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -623,7 +620,7 @@ private fun SearchIdle(recent: List<HistoryEntry>, onSearch: (String) -> Unit) {
                 }
             }
         }
-        SectionLabel("Sugerencias")
+        SectionLabel("Temas frecuentes")
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -648,7 +645,7 @@ private fun AutoLoadFooter(loading: Boolean, onRetry: () -> Unit) {
                 Text("Cargando más tesis…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
-            OutlinedButton(onClick = onRetry) { Text("Reintentar") }
+            OutlineButton("Reintentar", onClick = onRetry)
         }
     }
 }

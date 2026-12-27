@@ -1,5 +1,7 @@
 package mx.sjf.tesis.ui.navigation
 
+import androidx.compose.ui.unit.sp
+import mx.sjf.tesis.ui.components.Margen
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -72,8 +74,7 @@ import androidx.compose.ui.unit.dp
 import mx.sjf.tesis.data.model.BatchState
 import mx.sjf.tesis.data.model.Tesis
 import mx.sjf.tesis.data.util.FileSharer
-import mx.sjf.tesis.ui.components.BrandSplash
-import mx.sjf.tesis.ui.components.GoldButton
+import mx.sjf.tesis.ui.components.PrimaryButton
 import mx.sjf.tesis.ui.screens.batch.BatchActionSheet
 import mx.sjf.tesis.ui.screens.citation.CitationDialog
 import mx.sjf.tesis.ui.screens.debug.DebugPanel
@@ -84,7 +85,6 @@ import mx.sjf.tesis.ui.screens.history.HistoryScreen
 import mx.sjf.tesis.ui.screens.saved.SavedScreen
 import mx.sjf.tesis.ui.screens.search.SearchScreen
 import mx.sjf.tesis.ui.screens.settings.SettingsScreen
-import mx.sjf.tesis.ui.theme.Gold
 import mx.sjf.tesis.viewmodel.AppViewModel
 import mx.sjf.tesis.viewmodel.UiAction
 import kotlinx.coroutines.delay
@@ -111,7 +111,6 @@ fun SjfApp(vm: AppViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(TAB_SEARCH) }
     var showBatchActions by remember { mutableStateOf(false) }
     var citationFor by remember { mutableStateOf<Tesis?>(null) }
-    var showSplash by rememberSaveable { mutableStateOf(true) }
     val selected by vm.selected.collectAsState()
     val searchState by vm.search.collectAsState()
     val batchState by vm.batchState.collectAsState()
@@ -224,7 +223,7 @@ fun SjfApp(vm: AppViewModel) {
                         onMoreActions = { showBatchActions = true }
                     )
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 NavigationBar(
                     containerColor = MaterialTheme.colorScheme.surface,
                     tonalElevation = 0.dp
@@ -246,13 +245,14 @@ fun SjfApp(vm: AppViewModel) {
                             icon = {
                                 Icon(if (isSelected) item.selectedIcon else item.icon, contentDescription = null)
                             },
-                            label = { Text(item.label, maxLines = 1) },
+                            // Tamaño fijo: con el texto ampliado los nombres no caben en cinco pestañas.
+                            label = { Text(item.label, fontSize = 12.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) },
                             colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.primary,
+                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 selectedTextColor = MaterialTheme.colorScheme.primary,
                                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
                             )
                         )
                     }
@@ -313,14 +313,9 @@ fun SjfApp(vm: AppViewModel) {
             snackbarHost = { if (host == "batch") snackbarSlot() }
         )
     }
-
-    // Intro de marca: solo al abrir la app, no al rotar la pantalla.
-    if (showSplash) {
-        BrandSplash(onFinished = { showSplash = false })
-    }
 }
 
-/** Snackbar con la paleta de la app: superficie inversa y acción dorada. */
+/** Snackbar con la paleta de la app: superficie inversa. */
 @Composable
 fun AppSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
     SnackbarHost(state, modifier) { data ->
@@ -329,13 +324,13 @@ fun AppSnackbarHost(state: SnackbarHostState, modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(12.dp),
             containerColor = MaterialTheme.colorScheme.inverseSurface,
             contentColor = MaterialTheme.colorScheme.inverseOnSurface,
-            actionColor = Gold
+            actionColor = MaterialTheme.colorScheme.inversePrimary
         )
     }
 }
 
 /**
- * Barra de acciones por lote: descarga directa (primaria, dorada) y acceso a
+ * Barra de acciones por lote: descarga directa (primaria) y acceso a
  * más acciones (PDF combinado, ZIP, citas). Mientras corre la descarga
  * muestra el avance tesis por tesis en lugar de los botones.
  */
@@ -347,15 +342,14 @@ private fun BatchSelectionBar(
     onMoreActions: () -> Unit
 ) {
     Surface(
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
-        shadowElevation = 12.dp
+        color = MaterialTheme.colorScheme.surface
     ) {
         Column(Modifier.fillMaxWidth()) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             when (val current = batchState) {
                 is BatchState.Progress -> {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = Margen, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -392,18 +386,18 @@ private fun BatchSelectionBar(
                 }
                 else -> {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = Margen, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(Modifier.weight(1f)) {
                             Text(
-                                if (count == 1) "Descargar 1 PDF" else "Descargar $count PDF",
+                                "$count PDF",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                "Se guardan en Documents/SJF_Tesis",
+                                "En Documents/SJF_Tesis",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,
@@ -423,7 +417,7 @@ private fun BatchSelectionBar(
                             Icon(Icons.Outlined.MoreHoriz, contentDescription = "Más acciones")
                         }
                         Spacer(Modifier.width(8.dp))
-                        GoldButton(
+                        PrimaryButton(
                             text = "Descargar",
                             icon = Icons.Outlined.Download,
                             onClick = onDownload

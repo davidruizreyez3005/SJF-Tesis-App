@@ -1,5 +1,8 @@
 package mx.sjf.tesis
 
+import mx.sjf.tesis.ui.theme.LightColors
+import mx.sjf.tesis.ui.theme.DarkColors
+import androidx.compose.ui.graphics.toArgb
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -55,9 +58,10 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
+            val colores = if (dark) DarkColors else LightColors
             LaunchedEffect(dark) {
-                window.statusBarColor = if (dark) 0xFF0D1B2A.toInt() else 0xFFF4F6F9.toInt()
-                window.navigationBarColor = if (dark) 0xFF14273E.toInt() else 0xFFFFFFFF.toInt()
+                window.statusBarColor = colores.background.toArgb()
+                window.navigationBarColor = colores.surface.toArgb()
                 WindowCompat.getInsetsController(window, window.decorView).apply {
                     isAppearanceLightStatusBars = !dark
                     isAppearanceLightNavigationBars = !dark

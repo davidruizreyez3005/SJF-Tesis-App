@@ -43,7 +43,7 @@ import mx.sjf.tesis.data.model.PdfExportMode
 import mx.sjf.tesis.data.util.CitationBuilder
 import mx.sjf.tesis.data.util.FileSharer
 import mx.sjf.tesis.ui.components.ActionButton
-import mx.sjf.tesis.ui.components.GoldButton
+import mx.sjf.tesis.ui.components.PrimaryButton
 import mx.sjf.tesis.ui.components.OutlineButton
 import mx.sjf.tesis.ui.components.ProgressBlock
 import mx.sjf.tesis.ui.components.SectionLabel
@@ -81,8 +81,7 @@ fun BatchActionSheet(vm: AppViewModel, onDismiss: () -> Unit, snackbarHost: @Com
         ) {
             Text(
                 "Acciones por lote",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleLarge
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -214,7 +213,7 @@ fun BatchActionSheet(vm: AppViewModel, onDismiss: () -> Unit, snackbarHost: @Com
                             },
                             modifier = Modifier.weight(1f)
                         )
-                        GoldButton(
+                        PrimaryButton(
                             "Abrir",
                             icon = Icons.AutoMirrored.Outlined.OpenInNew,
                             onClick = {

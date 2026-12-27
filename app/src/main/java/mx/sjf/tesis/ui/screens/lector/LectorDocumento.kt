@@ -1,5 +1,9 @@
 package mx.sjf.tesis.ui.screens.lector
 
+import mx.sjf.tesis.ui.theme.rubro
+import mx.sjf.tesis.ui.theme.lectura
+import mx.sjf.tesis.ui.components.OutlineButton
+import mx.sjf.tesis.ui.components.PrimaryButton
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +19,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -25,13 +28,11 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -150,7 +151,7 @@ fun LectorDocumento(
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, "Ver en el sitio oficial")
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                 Box(Modifier.weight(1f)) {
                     when {
@@ -185,7 +186,7 @@ private fun Texto(c: Contenido, exportando: Boolean, onDownload: () -> Unit, onO
             SelectionContainer {
                 Column {
                     if (c.asunto.isNotBlank()) {
-                        Text(c.asunto, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(c.asunto, style = MaterialTheme.typography.titleLarge)
                         Spacer(Modifier.height(6.dp))
                     }
                     if (c.localizacion.isNotBlank()) {
@@ -207,8 +208,7 @@ private fun Texto(c: Contenido, exportando: Boolean, onDownload: () -> Unit, onO
                         SectionLabel("Tesis relacionada")
                         Text(
                             c.rubro,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+                            style = MaterialTheme.typography.rubro,
                             maxLines = 6,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -224,26 +224,26 @@ private fun Texto(c: Contenido, exportando: Boolean, onDownload: () -> Unit, onO
                 val encabezado = DocumentosPdf.esEncabezado(parrafo)
                 Text(
                     parrafo,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.lectura,
                     fontWeight = if (encabezado) FontWeight.SemiBold else null,
                     textAlign = if (encabezado) TextAlign.Center else TextAlign.Justify,
-                    modifier = Modifier.padding(bottom = 14.dp)
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 14.dp)
                 )
             }
         }
         item(key = "pie") {
             Spacer(Modifier.height(8.dp))
-            Button(onClick = onDownload, enabled = !exportando, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Outlined.Download, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(if (exportando) "Generando PDF…" else "Descargar PDF")
-            }
+            PrimaryButton(
+                if (exportando) "Generando PDF…" else "Descargar PDF",
+                onClick = onDownload, enabled = !exportando,
+                icon = Icons.Outlined.Download, modifier = Modifier.fillMaxWidth()
+            )
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onOficial, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text("Ver en el sitio oficial")
-            }
+            OutlineButton(
+                "Ver en el sitio oficial",
+                onClick = onOficial,
+                icon = Icons.AutoMirrored.Outlined.OpenInNew, modifier = Modifier.fillMaxWidth()
+            )
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -275,11 +275,11 @@ private fun Aviso(
         )
         if (onRetry != null) {
             Spacer(Modifier.height(20.dp))
-            Button(onClick = onRetry) { Text("Reintentar") }
+            PrimaryButton("Reintentar", onClick = onRetry)
         }
         if (onOficial != null) {
             Spacer(Modifier.height(8.dp))
-            OutlinedButton(onClick = onOficial) { Text("Ver en el sitio oficial") }
+            OutlineButton("Ver en el sitio oficial", onClick = onOficial)
         }
     }
 }

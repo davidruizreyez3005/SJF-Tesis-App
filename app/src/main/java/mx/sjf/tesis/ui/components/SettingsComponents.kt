@@ -1,5 +1,8 @@
 package mx.sjf.tesis.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -30,16 +33,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
-/** Tarjeta contenedora premium con borde sutil y padding generoso. */
+/** Grupo de ajustes; una línea lo separa del siguiente. */
 @Composable
 fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
-    Card(
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(Modifier.padding(16.dp), content = content)
+    Column(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = Margen, vertical = 20.dp), content = content)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -74,45 +73,27 @@ fun FontStepButton(label: String, onClick: () -> Unit) {
     ) { Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold) }
 }
 
-/** Botón de peligro (borrar datos, etc.) con borde rojo. */
+/** Acción que borra datos. La pantalla pide confirmar antes de ejecutarla. */
 @Composable
-fun DangerTextButton(text: String, onClick: () -> Unit) {
-    Box(
-        Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .border(1.dp, mx.sjf.tesis.ui.theme.semanticColor(mx.sjf.tesis.ui.theme.ErrorRed).copy(alpha = 0.5f), RoundedCornerShape(10.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 11.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text, style = MaterialTheme.typography.labelLarge, color = mx.sjf.tesis.ui.theme.semanticColor(mx.sjf.tesis.ui.theme.ErrorRed))
-    }
-}
-
-/** Tile cuadrado con ícono, usado en encabezados de sección de ajustes. */
-@Composable
-fun IconTile(icon: ImageVector) {
-    Box(
-        Modifier.size(30.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-    }
+fun DangerTextButton(text: String, enabled: Boolean, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        contentPadding = PaddingValues(0.dp),
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
 }
 
 /** Fila de información en la hoja de detalle: label a la izquierda, valor a la derecha. */
 @Composable
 fun InfoRow(label: String, value: String) {
     if (value.isBlank()) return
-    Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(
-            label.uppercase(),
-            style = MaterialTheme.typography.labelSmall,
+            label,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(112.dp).padding(top = 2.dp),
-            fontWeight = FontWeight.Bold
+            modifier = Modifier.width(120.dp)
         )
         androidx.compose.foundation.text.selection.SelectionContainer {
             Text(value, style = MaterialTheme.typography.bodyMedium)

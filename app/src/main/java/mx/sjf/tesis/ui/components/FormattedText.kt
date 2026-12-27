@@ -43,7 +43,7 @@ fun buildHighlighted(text: String, query: String, color: Color, background: Colo
         var cursor = 0
         for ((start, end) in merged) {
             append(text.substring(cursor, start))
-            withStyle(SpanStyle(color = color, background = background, textDecoration = TextDecoration.Underline)) {
+            withStyle(SpanStyle(color = color, background = background)) {
                 append(text.substring(start, end))
             }
             cursor = end
@@ -62,8 +62,8 @@ fun HighlightedText(
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Clip
 ) {
-    val color = MaterialTheme.colorScheme.primary
-    val background = color.copy(alpha = 0.18f)
+    val color = MaterialTheme.colorScheme.onTertiaryContainer
+    val background = MaterialTheme.colorScheme.tertiaryContainer
     val annotated = remember(text, query, color, background) { buildHighlighted(text, query, color, background) }
     Text(annotated, style = style, modifier = modifier, maxLines = maxLines, overflow = overflow)
 }
@@ -91,7 +91,7 @@ fun TextoFormateado(texto: String, style: TextStyle, modifier: Modifier = Modifi
                 if (primero != null && !primero.esEnlace) {
                     val etiqueta = ETIQUETAS_PARRAFO.firstOrNull { primero.texto.startsWith(it, ignoreCase = true) }
                     if (etiqueta != null) {
-                        withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = colorEtiqueta)) { append(primero.texto.take(etiqueta.length)) }
+                        withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = colorEtiqueta)) { append(primero.texto.take(etiqueta.length)) }
                         append(primero.texto.substring(etiqueta.length))
                         restantes = p.drop(1)
                     }

@@ -1,5 +1,11 @@
 package mx.sjf.tesis.ui.screens.detail
 
+import mx.sjf.tesis.ui.theme.rubro
+import mx.sjf.tesis.ui.theme.lectura
+import mx.sjf.tesis.ui.components.OutlineButton
+import mx.sjf.tesis.ui.components.metadatos
+import mx.sjf.tesis.ui.components.TipoTag
+import mx.sjf.tesis.ui.components.FormaControl
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
@@ -62,7 +68,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -74,12 +79,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import mx.sjf.tesis.data.model.BatchState
@@ -90,7 +91,6 @@ import mx.sjf.tesis.ui.components.FooterButton
 import mx.sjf.tesis.ui.components.HighlightedText
 import mx.sjf.tesis.ui.components.InfoRow
 import mx.sjf.tesis.ui.components.SectionLabel
-import mx.sjf.tesis.ui.components.TesisTagRow
 import mx.sjf.tesis.ui.components.TextoFormateado
 import mx.sjf.tesis.viewmodel.AppViewModel
 
@@ -137,34 +137,24 @@ fun DetailSheet(
             Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
                 // Encabezado: clave, rubro completo y etiquetas. Todo se desplaza
                 // junto con el texto para que un rubro largo nunca quede cortado.
-                if (tesis.clave.isNotBlank()) {
-                    SelectionContainer {
-                        Text(
-                            buildAnnotatedString {
-                                withStyle(SpanStyle(color = MaterialTheme.colorScheme.onSurfaceVariant)) {
-                                    append(if (tesis.esJurisprudencia) "Jurisprudencia  " else "Tesis aislada  ")
-                                }
-                                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)) {
-                                    append(tesis.clave)
-                                }
-                            },
-                            style = MaterialTheme.typography.labelLarge
-                        )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TipoTag(tesis)
+                    if (tesis.clave.isNotBlank()) {
+                        if (tesis.tipo.isNotBlank()) Spacer(Modifier.width(10.dp))
+                        SelectionContainer { Text(tesis.clave, style = MaterialTheme.typography.labelLarge) }
                     }
-                    Spacer(Modifier.height(6.dp))
                 }
+                Spacer(Modifier.height(12.dp))
                 HighlightedText(
                     text = tesis.rubro.ifBlank { "Tesis sin rubro" },
                     query = searchState.query,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                    style = MaterialTheme.typography.rubro
                 )
                 Spacer(Modifier.height(12.dp))
-                TesisTagRow(
-                    epoca = tesis.epoca,
-                    instancia = tesis.instancia,
-                    tipo = tesis.tipo,
-                    materia = tesis.materia
-                )
+                val origen = metadatos(tesis)
+                if (origen.isNotBlank()) {
+                    Text(origen, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 if (isSaved && tesis.registro in sinConexion) {
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -178,10 +168,9 @@ fun DetailSheet(
                         )
                     }
                 }
-                Spacer(Modifier.height(4.dp))
                 SectionLabel("Texto")
                 when {
-                    tesis.texto.isNotBlank() -> TextoFormateado(tesis.texto, MaterialTheme.typography.bodyLarge)
+                    tesis.texto.isNotBlank() -> TextoFormateado(tesis.texto, MaterialTheme.typography.lectura)
                     detailLoading -> TextPlaceholder(
                         title = "Obteniendo el texto completo…",
                         body = "Consultando el Semanario Judicial de la Federación.",
@@ -243,8 +232,8 @@ fun DetailSheet(
                 // Enlace al documento original en sjf2.scjn.gob.mx.
                 Row(
                     Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                        .clip(FormaControl)
+                        .border(1.dp, MaterialTheme.colorScheme.outline, FormaControl)
                         .clickable(onClick = ::openOriginal)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -268,10 +257,10 @@ fun DetailSheet(
             snackbarHost()
 
             // Barra inferior con 4 acciones: Guardar, Compartir, Citar, PDF.
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp).navigationBarsPadding(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 FooterButton(
                     label = if (isSaved) "Guardada" else "Guardar",
@@ -367,8 +356,8 @@ private fun EjecutoriasSection(
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+                            .clip(FormaControl)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, FormaControl)
                             .clickable { onOpen(e) }
                             .padding(start = 14.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -378,8 +367,7 @@ private fun EjecutoriasSection(
                                 "${i + 1}.  Registro ${e.registro}",
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold,
-                                textDecoration = TextDecoration.Underline
+                                fontWeight = FontWeight.SemiBold
                             )
                             Spacer(Modifier.height(4.dp))
                             Text(e.localizacion, style = MaterialTheme.typography.bodyMedium)
@@ -517,8 +505,8 @@ private fun VotoCard(voto: Voto, onOpenUrl: (String) -> Unit, onDownload: (Voto)
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .clip(FormaControl)
+            .border(1.dp, MaterialTheme.colorScheme.outline, FormaControl)
     ) {
         Row(
             Modifier
@@ -556,7 +544,7 @@ private fun VotoCard(voto: Voto, onOpenUrl: (String) -> Unit, onDownload: (Voto)
         }
         AnimatedVisibility(expanded) {
             Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp)) {
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Spacer(Modifier.height(10.dp))
                 // El primer párrafo del texto oficial es el título que ya se ve
                 // en el encabezado de la tarjeta: no se repite.
@@ -565,7 +553,7 @@ private fun VotoCard(voto: Voto, onOpenUrl: (String) -> Unit, onDownload: (Voto)
                     val sinTitulo = if (parrafos.firstOrNull()?.trim()?.trimEnd('.') == voto.titulo) parrafos.drop(1) else parrafos
                     sinTitulo.joinToString("\n\n")
                 }
-                TextoFormateado(cuerpo, MaterialTheme.typography.bodyMedium)
+                TextoFormateado(cuerpo, MaterialTheme.typography.lectura)
                 CitationBuilder.fechaDePublicacion(voto.publicacion)?.let {
                     Spacer(Modifier.height(10.dp))
                     Text(
@@ -602,8 +590,8 @@ private fun DescargasSection(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            .clip(FormaControl)
+            .border(1.dp, MaterialTheme.colorScheme.outline, FormaControl)
     ) {
         val filas = buildList {
             add(Descarga("Tesis", tesis.clave.ifBlank { "Registro digital ${tesis.registro}" }, Icons.Outlined.Description) { vm.exportSingle(tesis) })
@@ -620,7 +608,7 @@ private fun DescargasSection(
             }
         }
         filas.forEachIndexed { i, f ->
-            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+            if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             DescargaFila(f.titulo, f.detalle, f.icono, habilitado, f.accion)
         }
     }
@@ -673,8 +661,8 @@ private fun PublicationBox(publicada: String?, obligatoria: String?) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
+            .clip(FormaControl)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -726,7 +714,7 @@ private fun TextPlaceholder(
         )
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(14.dp))
-            OutlinedButton(onClick = onAction) { Text(actionLabel) }
+            OutlineButton(actionLabel, onClick = onAction)
         }
     }
 }

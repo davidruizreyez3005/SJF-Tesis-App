@@ -17,8 +17,8 @@ android {
         applicationId = "mx.sjf.tesis"
         minSdk = 26
         targetSdk = 34
-        versionCode = 18
-        versionName = "2.8.3"
+        versionCode = 19
+        versionName = "2.9.0"
         vectorDrawables { useSupportLibrary = true }
     }
 

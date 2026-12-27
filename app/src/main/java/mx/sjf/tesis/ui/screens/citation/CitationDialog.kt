@@ -1,5 +1,9 @@
 package mx.sjf.tesis.ui.screens.citation
 
+import mx.sjf.tesis.ui.theme.lectura
+import mx.sjf.tesis.ui.components.OutlineButton
+import mx.sjf.tesis.ui.components.PrimaryButton
+import mx.sjf.tesis.ui.components.FormaControl
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -71,7 +75,7 @@ fun CitationDialog(tesis: Tesis, defaultStyle: CitationStyle, onDismiss: () -> U
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).navigationBarsPadding()
         ) {
-            Text("Cita jurídica", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text("Cita jurídica", style = MaterialTheme.typography.titleLarge)
             Spacer(Modifier.height(4.dp))
             Text(
                 "Elige un formato y copia o comparte la cita generada.",
@@ -105,7 +109,7 @@ fun CitationDialog(tesis: Tesis, defaultStyle: CitationStyle, onDismiss: () -> U
                     color = semanticColor(WarnYellow),
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(FormaControl)
                         .background(WarnYellow.copy(alpha = 0.12f))
                         .padding(10.dp)
                 )
@@ -115,13 +119,12 @@ fun CitationDialog(tesis: Tesis, defaultStyle: CitationStyle, onDismiss: () -> U
             SelectionContainer {
                 Text(
                     citation,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.lectura,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp))
-                        .padding(12.dp)
+                        .clip(FormaControl)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .padding(16.dp)
                         .heightIn(max = 320.dp)
                         .verticalScroll(rememberScrollState())
                 )
@@ -134,23 +137,15 @@ fun CitationDialog(tesis: Tesis, defaultStyle: CitationStyle, onDismiss: () -> U
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                CitationActionButton(
-                    label = "Copiar",
-                    icon = Icons.Outlined.ContentCopy,
-                    modifier = Modifier.weight(1f)
-                ) {
+                PrimaryButton("Copiar", icon = Icons.Outlined.ContentCopy, modifier = Modifier.weight(1f), onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText("Cita ${style.label}", citation))
                     // Android 13+ ya muestra su propia confirmación al copiar.
                     if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
                         android.widget.Toast.makeText(context, "Cita copiada", android.widget.Toast.LENGTH_SHORT).show()
                     }
-                }
-                CitationActionButton(
-                    label = "Compartir",
-                    icon = Icons.Outlined.Share,
-                    modifier = Modifier.weight(1f)
-                ) {
+                })
+                OutlineButton("Compartir", icon = Icons.Outlined.Share, modifier = Modifier.weight(1f), onClick = {
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_SUBJECT, "Cita · ${tesis.rubro.take(80)}")
@@ -159,32 +154,9 @@ fun CitationDialog(tesis: Tesis, defaultStyle: CitationStyle, onDismiss: () -> U
                     runCatching {
                         context.startActivity(Intent.createChooser(send, "Compartir cita"))
                     }
-                }
+                })
             }
             Spacer(Modifier.height(16.dp))
         }
-    }
-}
-
-@Composable
-private fun CitationActionButton(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier
-            .height(48.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(MaterialTheme.colorScheme.primary)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center
-    ) {
-        Icon(icon, contentDescription = label, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label, color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
     }
 }

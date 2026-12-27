@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Parte de la marca que se tiñe con el color del texto (ver BrandMark). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group android:translateX="-24" android:translateY="-23.5">
+        <path android:fillColor="#FF000000" android:pathData="M53,36.5c-4.6,-4.6 -13,-7 -25,-7v7.6c11,0 19.6,2 25,6.8z M55,36.5c4.6,-4.6 13,-7 25,-7v7.6c-11,0 -19.6,2 -25,6.8z" />
+    </group>
+</vector>

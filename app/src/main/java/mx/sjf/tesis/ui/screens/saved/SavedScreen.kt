@@ -1,13 +1,17 @@
 package mx.sjf.tesis.ui.screens.saved
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.graphics.Color
+import mx.sjf.tesis.ui.components.Encabezado
+import mx.sjf.tesis.ui.components.FormaControl
+import mx.sjf.tesis.ui.components.Margen
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Close
@@ -37,7 +41,8 @@ fun SavedScreen(vm: AppViewModel, onBrowse: () -> Unit) {
     val saved by vm.saved.collectAsState()
     var filter by rememberSaveable { mutableStateOf("") }
 
-    if (saved.isEmpty()) {
+    if (saved.isEmpty()) Column {
+        Encabezado("Guardadas")
         EmptyState(
             icon = Icons.Outlined.BookmarkBorder,
             title = "Sin tesis guardadas",
@@ -45,8 +50,8 @@ fun SavedScreen(vm: AppViewModel, onBrowse: () -> Unit) {
             actionLabel = "Buscar tesis",
             onAction = onBrowse
         )
-        return
     }
+    if (saved.isEmpty()) return
 
     // Filtro local por rubro, texto o número de registro (sin acentos).
     val visible = remember(saved, filter) {
@@ -60,19 +65,21 @@ fun SavedScreen(vm: AppViewModel, onBrowse: () -> Unit) {
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
+        item(key = "titulo") {
+            Encabezado("Guardadas", if (saved.size == 1) "1 tesis disponible sin conexión" else "${saved.size} tesis disponibles sin conexión")
+        }
         item(key = "header") {
             OutlinedTextField(
                 value = filter,
                 onValueChange = { filter = it },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().padding(start = Margen, end = Margen, top = 4.dp, bottom = 12.dp),
                 singleLine = true,
-                shape = RoundedCornerShape(14.dp),
+                shape = FormaControl,
                 placeholder = {
                     Text(
-                        if (saved.size == 1) "Filtrar 1 tesis guardada" else "Filtrar ${saved.size} tesis guardadas",
+                        "Filtrar por rubro, texto o registro",
                         style = MaterialTheme.typography.bodyMedium
                     )
                 },
@@ -86,11 +93,12 @@ fun SavedScreen(vm: AppViewModel, onBrowse: () -> Unit) {
                 },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
-                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
-                    focusedContainerColor = MaterialTheme.colorScheme.surface,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant
                 )
             )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         }
         if (visible.isEmpty()) {
             item(key = "none") {
@@ -98,7 +106,7 @@ fun SavedScreen(vm: AppViewModel, onBrowse: () -> Unit) {
                     "Ninguna tesis guardada coincide con «${filter.trim()}».",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(vertical = 24.dp)
+                    modifier = Modifier.padding(horizontal = Margen, vertical = 24.dp)
                 )
             }
         }

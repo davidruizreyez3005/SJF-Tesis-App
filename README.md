@@ -24,7 +24,7 @@ App Android nativa para consultar, leer y descargar tesis y jurisprudencias del 
 - **🔖 Selección múltiple**: activa el modo selección desde el ícono superior, marca varias tesis y ejecuta acciones por lote (exportar PDF combinado, copiar todas las citas, compartir). Las descargas por lote van en paralelo (máx. 3 simultáneas).
 - **💾 Guardado offline**: tesis favoritas disponibles sin conexión; sin red, la búsqueda se hace sobre ellas.
 - **🕘 Historial**: últimas 50 búsquedas (las más recientes también en la pantalla de inicio); desliza para eliminar, con opción de deshacer.
-- **🎨 Tema premium**: paleta navy + dorado; sigue el modo claro/oscuro del sistema o se fija en Ajustes; escala de tipografía configurable.
+- **🎨 Diseño sobrio**: tinta azul sobre neutros, con dorado solo para la jurisprudencia; rubros y textos en Source Serif 4; sigue el modo claro/oscuro del sistema o se fija en Ajustes; escala de tipografía configurable.
 - **🐛 Registro de red** (Ajustes › Avanzado): cada solicitud HTTP queda asentada con hora, cuerpo enviado y respuesta — útil para diagnosticar fallas o reportar bloqueos del WAF.
 
 ## 🧪 Pruebas

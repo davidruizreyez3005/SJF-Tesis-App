@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores de la marca (ícono e inicio). Los de la interfaz están en ui/theme/Color.kt. -->
+<resources>
+    <color name="marca_tinta">#12233B</color>
+    <color name="marca_dorado">#D9B25F</color>
+    <color name="marca_papel">#F4F1EA</color>
+</resources>

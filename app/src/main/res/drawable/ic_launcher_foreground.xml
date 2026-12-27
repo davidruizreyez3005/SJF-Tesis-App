@@ -1,18 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marca: una balanza cuyo brazo es un libro abierto (el Semanario). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group
-        android:scaleX="0.55"
-        android:scaleY="0.55"
-        android:translateX="24.3"
-        android:translateY="24.3">
-        <path
-            android:fillColor="#E0B64D"
-            android:pathData="M54,12 L82,28 L82,52 C82,72 70,86 54,92 C38,86 26,72 26,52 L26,28 Z" />
-        <path
-            android:fillColor="#0D1B2A"
-            android:pathData="M44,38 L44,46 L54,46 L54,72 L62,72 L62,46 L72,46 L72,38 Z" />
+    <group android:pivotX="54" android:pivotY="54" android:scaleX="0.9" android:scaleY="0.9">
+        <path android:fillColor="@color/marca_dorado" android:pathData="M51.6,46.8h4.8v25.2h-4.8z M44,71h20a3,3 0 0 1 3,3v3.6h-26v-3.6a3,3 0 0 1 3,-3z" />
+        <path android:fillColor="@color/marca_dorado" android:pathData="M53,45.6c-5.4,-4.6 -14,-6.4 -25,-6.4v3c11,0 19.6,2 25,6.6z M55,45.6c5.4,-4.6 14,-6.4 25,-6.4v3c-11,0 -19.6,2 -25,6.6z" />
+        <path android:strokeColor="@color/marca_dorado" android:strokeWidth="2.2" android:strokeLineJoin="round" android:pathData="M34.5,41.5L26.9,56M34.5,41.5L42.1,56" />
+        <path android:fillColor="@color/marca_dorado" android:pathData="M24.5,55h20a10,9.4 0 0 1 -20,0z" />
+        <path android:strokeColor="@color/marca_dorado" android:strokeWidth="2.2" android:strokeLineJoin="round" android:pathData="M73.5,41.5L65.9,56M73.5,41.5L81.1,56" />
+        <path android:fillColor="@color/marca_dorado" android:pathData="M63.5,55h20a10,9.4 0 0 1 -20,0z" />
+        <path android:fillColor="@color/marca_papel" android:pathData="M53,36.5c-4.6,-4.6 -13,-7 -25,-7v7.6c11,0 19.6,2 25,6.8z M55,36.5c4.6,-4.6 13,-7 25,-7v7.6c-11,0 -19.6,2 -25,6.8z" />
     </group>
 </vector>

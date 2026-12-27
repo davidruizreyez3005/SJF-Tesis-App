@@ -1,5 +1,9 @@
 package mx.sjf.tesis.ui.screens.history
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.material3.HorizontalDivider
+import mx.sjf.tesis.ui.components.Encabezado
+import mx.sjf.tesis.ui.components.Margen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -53,7 +57,8 @@ import mx.sjf.tesis.viewmodel.AppViewModel
 @Composable
 fun HistoryScreen(vm: AppViewModel, onReRun: (String) -> Unit) {
     val history by vm.history.collectAsState()
-    if (history.isEmpty()) {
+    if (history.isEmpty()) Column {
+        Encabezado("Historial")
         EmptyState(
             icon = Icons.Outlined.History,
             title = "Sin búsquedas",
@@ -62,20 +67,10 @@ fun HistoryScreen(vm: AppViewModel, onReRun: (String) -> Unit) {
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            contentPadding = PaddingValues(bottom = 24.dp)
         ) {
             item(key = "header") {
-                Row(
-                    Modifier.fillMaxWidth().padding(start = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        "Desliza a la izquierda para eliminar",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
+                Encabezado("Historial", "Toca una búsqueda para repetirla") {
                     TextButton(onClick = vm::clearHistory) { Text("Borrar todo") }
                 }
             }
@@ -95,7 +90,7 @@ fun HistoryRow(entry: HistoryEntry, onClick: () -> Unit, onDelete: () -> Unit) {
     val threshold = with(LocalDensity.current) { 110.dp.toPx() }
     var offsetX by remember(entry.id) { mutableStateOf(0f) }
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).pointerInput(entry.id) {
+        Modifier.fillMaxWidth().clipToBounds().pointerInput(entry.id) {
             detectHorizontalDragGestures(
                 onHorizontalDrag = { change, dragAmount ->
                     change.consume()
@@ -113,20 +108,15 @@ fun HistoryRow(entry: HistoryEntry, onClick: () -> Unit, onDelete: () -> Unit) {
             Icon(Icons.Outlined.Delete, "Eliminar", tint = semanticColor(ErrorRed), modifier = Modifier.padding(end = 18.dp))
         }
         Row(
-            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth()
                 .graphicsLayer { translationX = offsetX }
+                .background(MaterialTheme.colorScheme.background)
                 .clickable(onClick = onClick)
-                .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+                .padding(start = Margen, end = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                Modifier.size(34.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(15.dp))
-            }
-            Spacer(Modifier.width(10.dp))
+            Icon(Icons.Outlined.Search, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(entry.query, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(2.dp))
@@ -136,5 +126,6 @@ fun HistoryRow(entry: HistoryEntry, onClick: () -> Unit, onDelete: () -> Unit) {
                 Icon(Icons.Outlined.Delete, "Eliminar", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
             }
         }
+        HorizontalDivider(Modifier.align(Alignment.BottomCenter), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

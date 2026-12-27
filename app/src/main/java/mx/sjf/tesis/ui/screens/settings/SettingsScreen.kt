@@ -1,5 +1,8 @@
 package mx.sjf.tesis.ui.screens.settings
 
+import androidx.compose.material.icons.outlined.Storage
+import mx.sjf.tesis.ui.components.BrandMark
+import mx.sjf.tesis.ui.components.Encabezado
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -22,10 +25,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.FormatQuote
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.NetworkCheck
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Tune
@@ -42,7 +43,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material.icons.outlined.Link
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.collectAsState
@@ -64,7 +64,6 @@ import mx.sjf.tesis.data.model.CitationStyle
 import mx.sjf.tesis.data.model.ThemeMode
 import mx.sjf.tesis.ui.components.DangerTextButton
 import mx.sjf.tesis.ui.components.FontStepButton
-import mx.sjf.tesis.ui.components.IconTile
 import mx.sjf.tesis.ui.components.OutlineButton
 import mx.sjf.tesis.ui.components.PillChip
 import mx.sjf.tesis.ui.components.PulseDot
@@ -115,9 +114,9 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
+        item { Encabezado("Ajustes") }
         item {
             SettingsCard {
                 CardTitle(Icons.Outlined.Palette, "Apariencia")
@@ -131,15 +130,15 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
                             onClick = { vm.setThemeMode(mode) },
                             shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
                             colors = SegmentedButtonDefaults.colors(
-                                activeContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                activeContentColor = MaterialTheme.colorScheme.primary,
+                                activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                                 activeBorderColor = MaterialTheme.colorScheme.outline,
                                 inactiveBorderColor = MaterialTheme.colorScheme.outline
                             )
                         ) { Text(mode.label) }
                     }
                 }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 14.dp))
+                Spacer(Modifier.height(20.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("Tamaño del texto", style = MaterialTheme.typography.titleSmall)
@@ -207,7 +206,7 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Spacer(Modifier.height(10.dp))
-                    OutlinedButton(onClick = {
+                    OutlineButton("Abrir enlaces en la app", onClick = {
                         val intent = Intent(
                             Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS,
                             Uri.parse("package:${context.packageName}")
@@ -219,7 +218,7 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
                                 )
                             }
                         }
-                    }) { Text("Abrir enlaces en la app") }
+                    })
                 } else {
                     Text(
                         "Al tocar un enlace, elige «SJF Tesis» y «Siempre».",
@@ -232,7 +231,7 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
 
         item {
             SettingsCard {
-                CardTitle(Icons.Outlined.Delete, "Datos")
+                CardTitle(Icons.Outlined.Storage, "Datos")
                 Spacer(Modifier.height(6.dp))
                 val espacio = remember(saved) { vm.espacioSinConexion() }
                 Text(
@@ -241,14 +240,9 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Spacer(Modifier.height(14.dp))
-                DangerTextButton("Borrar historial (${history.size})") {
-                    if (history.isNotEmpty()) confirm = ClearTarget.HISTORY
-                }
-                Spacer(Modifier.height(8.dp))
-                DangerTextButton("Borrar tesis guardadas (${saved.size})") {
-                    if (saved.isNotEmpty()) confirm = ClearTarget.SAVED
-                }
+                Spacer(Modifier.height(6.dp))
+                DangerTextButton("Borrar historial (${history.size})", enabled = history.isNotEmpty()) { confirm = ClearTarget.HISTORY }
+                DangerTextButton("Borrar tesis guardadas (${saved.size})", enabled = saved.isNotEmpty()) { confirm = ClearTarget.SAVED }
             }
         }
 
@@ -258,8 +252,8 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
                     Modifier.fillMaxWidth().clickable { advancedOpen = !advancedOpen },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    IconTile(Icons.Outlined.Tune)
-                    Spacer(Modifier.width(10.dp))
+                    Icon(Icons.Outlined.Tune, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text("Avanzado", style = MaterialTheme.typography.titleMedium)
                         Text(
@@ -278,7 +272,7 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
                 }
                 AnimatedVisibility(advancedOpen) {
                     Column {
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 14.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 14.dp))
                         SettingRow(
                             title = "Consulta en línea",
                             subtitle = "Busca directamente en el Semanario Judicial. Desactivada, la app solo busca en tus tesis guardadas.",
@@ -321,7 +315,7 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
                                 }
                             }
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline, modifier = Modifier.padding(vertical = 14.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(vertical = 14.dp))
                         debugContent()
                     }
                 }
@@ -330,10 +324,10 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
 
         item {
             Column(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
+                Modifier.fillMaxWidth().padding(top = 28.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                BrandMark(size = 40.dp)
                 Spacer(Modifier.height(6.dp))
                 Text(
                     "SJF Tesis ${Constants.APP_VERSION}",
@@ -355,8 +349,8 @@ fun SettingsScreen(vm: AppViewModel, debugContent: @Composable () -> Unit) {
 @Composable
 private fun CardTitle(icon: ImageVector, title: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconTile(icon)
-        Spacer(Modifier.width(10.dp))
+        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(12.dp))
         Text(title, style = MaterialTheme.typography.titleMedium)
     }
 }

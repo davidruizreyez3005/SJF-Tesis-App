@@ -1,18 +1,19 @@
 package mx.sjf.tesis.ui.components
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,24 +33,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import mx.sjf.tesis.ui.theme.Gold
-import mx.sjf.tesis.ui.theme.GoldLight
-import mx.sjf.tesis.ui.theme.NavyBg
 import mx.sjf.tesis.ui.theme.SuccessGreen
 import mx.sjf.tesis.ui.theme.WarnYellow
 import mx.sjf.tesis.ui.theme.semanticColor
+
+/** Forma común de botones, campos y recuadros. */
+val FormaControl = RoundedCornerShape(10.dp)
+
+/** Forma de las opciones seleccionables. */
+val FormaChip = RoundedCornerShape(8.dp)
 
 /** Punto pulsante para indicar estado de conexión. */
 @Composable
@@ -62,52 +63,31 @@ fun PulseDot(color: Color, size: Dp = 6.dp) {
     Box(Modifier.size(size).background(color.copy(alpha = pulse), CircleShape))
 }
 
-/** Botón primario con gradiente dorado premium y micro-animación al presionar. */
+/** Botón de la acción principal de cada pantalla. */
 @Composable
-fun GoldButton(
+fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
     enabled: Boolean = true
 ) {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 900f),
-        label = "goldScale"
-    )
-    val gradientColors = if (enabled) listOf(Gold, GoldLight) else listOf(Color.Gray, Color.LightGray)
-    Box(
-        modifier
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(RoundedCornerShape(12.dp))
-            .background(Brush.horizontalGradient(gradientColors))
-            .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 12.dp),
-        contentAlignment = Alignment.Center
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = FormaControl,
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+        modifier = modifier
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                Icon(icon, contentDescription = null, tint = NavyBg, modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-            }
-            Text(
-                text,
-                style = MaterialTheme.typography.labelLarge,
-                color = NavyBg,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1
-            )
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
         }
+        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 
-/** Botón secundario con borde, hover sutil. */
+/** Botón secundario con borde. */
 @Composable
 fun OutlineButton(
     text: String,
@@ -116,26 +96,23 @@ fun OutlineButton(
     icon: ImageVector? = null,
     enabled: Boolean = true
 ) {
-    val borderColor = if (enabled) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
-    Box(
-        modifier
-            .clip(RoundedCornerShape(12.dp))
-            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = FormaControl,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+        modifier = modifier
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(text, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+        if (icon != null) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(8.dp))
         }
+        Text(text, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 
-/** Etiqueta tipo píldora para filtros y seleccionables. */
+/** Opción seleccionable: filtros, sugerencias y formatos de cita. */
 @Composable
 fun PillChip(
     label: String,
@@ -143,21 +120,19 @@ fun PillChip(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val bg = if (active) MaterialTheme.colorScheme.primary.copy(alpha = 0.14f) else MaterialTheme.colorScheme.surfaceVariant
-    val border = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-    val fg = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val c = MaterialTheme.colorScheme
     Box(
         modifier
-            .clip(RoundedCornerShape(50))
-            .background(bg)
-            .border(1.dp, if (active) border.copy(alpha = 0.7f) else border, RoundedCornerShape(50))
+            .clip(FormaChip)
+            .background(if (active) c.primaryContainer else Color.Transparent)
+            .border(1.dp, if (active) c.primaryContainer else c.outline, FormaChip)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp)
+            .padding(horizontal = 14.dp, vertical = 9.dp)
     ) {
         Text(
             label,
-            style = MaterialTheme.typography.labelMedium,
-            color = fg,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (active) c.onPrimaryContainer else c.onSurface,
             fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal
         )
     }
@@ -173,26 +148,27 @@ fun ActionButton(
     primary: Boolean = false,
     enabled: Boolean = true
 ) {
-    val bg = if (primary) Brush.horizontalGradient(listOf(Gold, GoldLight)) else Brush.horizontalGradient(listOf(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.surfaceVariant))
-    val tint = if (primary) NavyBg else MaterialTheme.colorScheme.onSurfaceVariant
-    val labelColor = if (primary) NavyBg else MaterialTheme.colorScheme.onSurfaceVariant
+    val c = MaterialTheme.colorScheme
+    val bg = if (primary) c.primary else c.surfaceVariant
+    val tint = if (primary) c.onPrimary else c.primary
+    val labelColor = if (primary) c.onPrimary else c.onSurface
     Box(
         modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FormaControl)
             .background(bg)
             .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 8.dp),
         contentAlignment = Alignment.Center
     ) {
-        androidx.compose.foundation.layout.Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
             Spacer(Modifier.height(6.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, color = labelColor, maxLines = 1)
+            Text(label, style = MaterialTheme.typography.labelLarge, color = labelColor, maxLines = 1)
         }
     }
 }
 
-/** Botón compacto con icono para barras de acciones inferiores. */
+/** Acción de la barra inferior: ícono con su nombre; la principal va rellena. */
 @Composable
 fun FooterButton(
     label: String,
@@ -202,37 +178,23 @@ fun FooterButton(
     loading: Boolean = false,
     onClick: () -> Unit
 ) {
-    val contentColor = if (primary) NavyBg else MaterialTheme.colorScheme.onSurfaceVariant
+    val c = MaterialTheme.colorScheme
+    val contentColor = if (primary) c.onPrimary else c.onSurface
     Column(
         modifier
-            .clip(RoundedCornerShape(12.dp))
-            .let { m -> if (primary) m.background(Brush.horizontalGradient(listOf(Gold, GoldLight))) else m }
-            .border(
-                1.dp,
-                if (primary) Color.Transparent else MaterialTheme.colorScheme.outline,
-                RoundedCornerShape(12.dp)
-            )
+            .clip(FormaControl)
+            .background(if (primary) c.primary else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(vertical = 10.dp),
+            .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (loading) {
-            androidx.compose.material3.CircularProgressIndicator(
-                Modifier.size(20.dp).padding(2.dp),
-                strokeWidth = 2.dp,
-                color = contentColor
-            )
+            CircularProgressIndicator(Modifier.size(22.dp).padding(2.dp), strokeWidth = 2.dp, color = contentColor)
         } else {
-            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(20.dp))
+            Icon(icon, contentDescription = null, tint = contentColor, modifier = Modifier.size(22.dp))
         }
         Spacer(Modifier.height(4.dp))
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (primary) NavyBg else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            fontWeight = if (primary) FontWeight.SemiBold else FontWeight.Normal
-        )
+        Text(label, style = MaterialTheme.typography.labelMedium, color = contentColor, maxLines = 1)
     }
 }
 
@@ -252,7 +214,7 @@ fun CheckToggle(checked: Boolean, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         if (checked) {
-            Icon(Icons.Outlined.Check, contentDescription = null, tint = NavyBg, modifier = Modifier.size(16.dp))
+            Icon(Icons.Outlined.Check, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(16.dp))
         }
     }
 }

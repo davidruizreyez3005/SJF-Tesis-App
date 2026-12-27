@@ -1,5 +1,9 @@
 package mx.sjf.tesis.ui.screens.downloads
 
+import androidx.compose.material3.HorizontalDivider
+import mx.sjf.tesis.ui.components.FormaControl
+import mx.sjf.tesis.ui.components.Encabezado
+import mx.sjf.tesis.ui.components.Margen
 import androidx.compose.material.icons.automirrored.outlined.LibraryBooks
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Gavel
@@ -19,7 +23,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import mx.sjf.tesis.ui.theme.NavyBg
 import mx.sjf.tesis.viewmodel.AppViewModel
 
 import android.content.Intent
@@ -41,13 +44,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FolderOff
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,15 +62,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import mx.sjf.tesis.data.util.FileSharer
 import mx.sjf.tesis.ui.components.EmptyState
-import mx.sjf.tesis.ui.theme.Gold
-import mx.sjf.tesis.ui.theme.GoldLight
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -159,7 +156,8 @@ fun DownloadsScreen(vm: AppViewModel) {
         )
     }
 
-    if (loaded && files.isEmpty()) {
+    if (loaded && files.isEmpty()) Column {
+        Encabezado("Descargas")
         EmptyState(
             icon = Icons.Outlined.FolderOff,
             title = "Sin descargas",
@@ -168,15 +166,16 @@ fun DownloadsScreen(vm: AppViewModel) {
     } else {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            contentPadding = PaddingValues(bottom = 24.dp)
         ) {
             item {
-                Text(
-                    if (files.size == 1) "1 archivo · Documents/SJF_Tesis" else "${files.size} archivos · Documents/SJF_Tesis",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 4.dp)
+                Encabezado(
+                    "Descargas",
+                    when {
+                        !loaded -> null
+                        files.size == 1 -> "1 archivo en Documents/SJF_Tesis"
+                        else -> "${files.size} archivos en Documents/SJF_Tesis"
+                    }
                 )
             }
             items(files, key = { it.uri.toString() }) { file ->
@@ -207,25 +206,19 @@ private fun DownloadedFileCard(
     onDelete: () -> Unit
 ) {
     val descrito = remember(file.name) { describirArchivo(file.name) }
-    Card(
-        shape = RoundedCornerShape(14.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen)
-    ) {
-        Row(Modifier.fillMaxWidth().padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(Modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = Margen, end = 8.dp, top = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Box(
-                Modifier
-                    .size(44.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(Brush.verticalGradient(listOf(Gold, GoldLight))),
+                Modifier.size(42.dp).clip(FormaControl).background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     iconoDe(descrito.tipo, file.mimeType),
                     contentDescription = null,
-                    tint = NavyBg,
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(22.dp)
                 )
             }
@@ -234,8 +227,7 @@ private fun DownloadedFileCard(
                 Text(
                     descrito.tipo.etiqueta,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.SemiBold
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     descrito.titulo,
@@ -246,19 +238,13 @@ private fun DownloadedFileCard(
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(4.dp))
-                Row {
-                    Text(
-                        formatFileSize(file.size),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        formatDate(file.dateAdded),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    listOf(formatFileSize(file.size), formatDate(file.dateAdded)).filter { it.isNotBlank() }.joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             IconButton(onShare) {
                 Icon(Icons.Outlined.Share, "Compartir", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
@@ -267,6 +253,7 @@ private fun DownloadedFileCard(
                 Icon(Icons.Outlined.Delete, "Eliminar", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             }
         }
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

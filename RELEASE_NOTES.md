@@ -1,8 +1,21 @@
-# SJF Tesis v2.8.3
+# SJF Tesis v2.9.0
 
 App Android para consultar el Semanario Judicial de la Federación.
 
-## Novedades de esta versión (2.8.3)
+## Novedades de esta versión (2.9.0)
+
+### 🎨 Nuevo diseño
+- **Ícono nuevo**: una balanza cuyo brazo es un libro abierto. En Android 13 o posterior también se adapta al color de tus íconos temáticos
+- **Colores sobrios**: azul tinta y neutros, sin degradados. El dorado queda solo para la marca, la jurisprudencia y las palabras encontradas
+- **Letra para leer**: rubros, tesis, ejecutorias, votos y citas usan Source Serif 4; los botones y datos, la letra del teléfono
+- **Resultados más claros**: tipo y clave arriba, rubro destacado, y la instancia, época y materia en un solo renglón en lugar de cuatro etiquetas de colores
+- Guardadas, Descargas, Historial y Ajustes tienen ahora título, y todas las pantallas comparten los mismos márgenes, botones y líneas
+
+### ⚡ Inicio y accesibilidad
+- La app abre directo: se quitó la animación de bienvenida, que retrasaba un segundo cada inicio
+- Con el texto ampliado ya no se cortan los nombres de las pestañas ni se desacomoda el encabezado de resultados
+
+## Novedades de la versión 2.8.3
 
 ### 🔒 Conexión con la SCJN
 - Se corrigió el error **«Trust anchor for certification path not found»** que impedía conectarse desde el 10 de diciembre de 2026. Ese día la SCJN cambió su certificado a uno emitido bajo la raíz *DigiCert TLS RSA4096 Root G5*, que muchos teléfonos Android todavía no incluyen
