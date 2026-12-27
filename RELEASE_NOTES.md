@@ -1,8 +1,14 @@
-# SJF Tesis v2.8.2
+# SJF Tesis v2.8.3
 
 App Android para consultar el Semanario Judicial de la Federación.
 
-## Novedades de esta versión (2.8.2)
+## Novedades de esta versión (2.8.3)
+
+### 🔒 Conexión con la SCJN
+- Se corrigió el error **«Trust anchor for certification path not found»** que impedía conectarse desde el 10 de diciembre de 2026. Ese día la SCJN cambió su certificado a uno emitido bajo la raíz *DigiCert TLS RSA4096 Root G5*, que muchos teléfonos Android todavía no incluyen
+- La app incluye ahora las raíces G5 oficiales de DigiCert y las usa **solo para los dominios de la SCJN**, junto con las del sistema. La verificación del certificado sigue completa: no se desactiva ninguna comprobación
+
+## Novedades de la versión 2.8.2
 
 ### 📄 PDF de tesis
 - **Enlaces al sitio oficial**: en el PDF se puede tocar cada precedente (ejecutoria) y cada voto para abrir su página en sjf2.scjn.gob.mx, y la dirección al final del documento también se abre. Aplica a los PDF de tesis, ejecutorias, votos y expedientes

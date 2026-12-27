@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Desde el 10 de diciembre de 2026 la SCJN usa un certificado emitido bajo la
+  raíz «DigiCert TLS RSA4096 Root G5», que muchos teléfonos Android aún no traen
+  en su almacén de confianza («Trust anchor for certification path not found»).
+
+  Solo para los dominios de la SCJN se agregan las raíces G5 oficiales de
+  DigiCert (RSA y ECC, por si cambian de tipo de llave) además de las del
+  sistema. No se desactiva ninguna verificación: la cadena y el nombre del
+  servidor se siguen comprobando igual. El resto de dominios usa la
+  configuración normal de Android.
+
+  Huellas SHA-256 (publicadas por DigiCert):
+    RSA4096 Root G5   37:1A:00:DC:05:33:B3:72:1A:7E:EB:40:E8:41:9E:70:79:9D:2B:0A:0F:2C:1D:80:69:31:65:F7:CE:C4:AD:75
+    ECC P384 Root G5  01:8E:13:F0:77:25:32:CF:80:9B:D1:B1:72:81:86:72:83:FC:48:C6:E1:3B:E9:C6:98:12:85:4A:49:0C:1B:05
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">scjn.gob.mx</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/digicert_tls_rsa4096_root_g5" />
+            <certificates src="@raw/digicert_tls_ecc_p384_root_g5" />
+        </trust-anchors>
+    </domain-config>
+</network-security-config>
