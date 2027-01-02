@@ -1,5 +1,13 @@
 package mx.sjf.tesis.ui.navigation
 
+import mx.sjf.tesis.viewmodel.SentenciasViewModel
+import mx.sjf.tesis.viewmodel.EstadoDocumento
+import mx.sjf.tesis.ui.screens.sentencias.SitioOficial
+import mx.sjf.tesis.ui.screens.sentencias.SentenciasScreen
+import mx.sjf.tesis.ui.screens.sentencias.SelectorFuente
+import mx.sjf.tesis.ui.screens.sentencias.FiltrosSentencias
+import mx.sjf.tesis.ui.screens.sentencias.DetalleSentenciaScreen
+import kotlinx.coroutines.flow.merge
 import androidx.compose.ui.unit.sp
 import mx.sjf.tesis.ui.components.Margen
 import androidx.activity.compose.BackHandler
@@ -107,7 +115,7 @@ private val navItems = listOf(
 private const val SALIDA_MS = 2_500L
 
 @Composable
-fun SjfApp(vm: AppViewModel) {
+fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(TAB_SEARCH) }
     var showBatchActions by remember { mutableStateOf(false) }
     var citationFor by remember { mutableStateOf<Tesis?>(null) }
@@ -116,6 +124,12 @@ fun SjfApp(vm: AppViewModel) {
     val batchState by vm.batchState.collectAsState()
     val settings by vm.settings.collectAsState()
     val lectura by vm.lectura.collectAsState()
+    val verSentencias by sentencias.activa.collectAsState()
+    val estadoSentencias by sentencias.estado.collectAsState()
+    val edicionFiltros by sentencias.edicion.collectAsState()
+    val detalleSentencia by sentencias.detalle.collectAsState()
+    val documento by sentencias.documento.collectAsState()
+    val pagina by sentencias.vista.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
@@ -133,6 +147,15 @@ fun SjfApp(vm: AppViewModel) {
         }
     }
 
+    val sentenciasListState = rememberLazyListState()
+    var sentenciasDesplazadas by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(estadoSentencias.idBusqueda) {
+        if (estadoSentencias.idBusqueda != sentenciasDesplazadas) {
+            sentenciasDesplazadas = estadoSentencias.idBusqueda
+            sentenciasListState.scrollToItem(0)
+        }
+    }
+
     fun selectTab(index: Int) {
         if (index != TAB_SEARCH && searchState.selectionMode) vm.exitSelection()
         tab = index
@@ -146,16 +169,24 @@ fun SjfApp(vm: AppViewModel) {
             }.onFailure { vm.notify("No hay una app instalada para abrir este archivo") }
             UiAction.ShowDownloads -> {
                 vm.closeDetail()
+                sentencias.cerrarDetalle()
                 showBatchActions = false
                 selectTab(TAB_DOWNLOADS)
             }
         }
     }
 
-    LaunchedEffect(Unit) { vm.irABuscar.collect { selectTab(TAB_SEARCH) } }
+    LaunchedEffect(Unit) {
+        vm.irABuscar.collect {
+            sentencias.cerrarDetalle()
+            sentencias.mostrar(false)
+            selectTab(TAB_SEARCH)
+        }
+    }
+    LaunchedEffect(Unit) { sentencias.abrirArchivo.collect(::handleAction) }
 
     LaunchedEffect(Unit) {
-        vm.messages.collect { msg ->
+        merge(vm.messages, sentencias.mensajes).collect { msg ->
             // Un mensaje nuevo reemplaza al anterior en lugar de hacer cola.
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
@@ -175,8 +206,10 @@ fun SjfApp(vm: AppViewModel) {
     //  2. otra pestaña → vuelve a «Buscar»;
     //  3. resultados de una búsqueda → vuelve a la pantalla de inicio;
     //  4. inicio → pide confirmación; un segundo «atrás» sale de la app.
-    val enResultados = tab == TAB_SEARCH && !searchState.selectionMode &&
-        (searchState.searched || searchState.query.isNotBlank())
+    val enResultados = tab == TAB_SEARCH && !searchState.selectionMode && (
+        if (verSentencias) estadoSentencias.buscado || estadoSentencias.texto.isNotBlank() || estadoSentencias.consulta.cuantosFiltros > 0
+        else searchState.searched || searchState.query.isNotBlank()
+    )
     val enInicio = tab == TAB_SEARCH && !searchState.selectionMode && !enResultados
     var salidaPendiente by remember { mutableStateOf(false) }
     LaunchedEffect(salidaPendiente) {
@@ -186,7 +219,7 @@ fun SjfApp(vm: AppViewModel) {
     BackHandler(enabled = !searchState.selectionMode && tab != TAB_SEARCH) { selectTab(TAB_SEARCH) }
     BackHandler(enabled = enResultados) {
         focusManager.clearFocus()
-        vm.volverAlInicio()
+        if (verSentencias) sentencias.volverAlInicio() else vm.volverAlInicio()
     }
     // Con la salida pendiente este manejador se apaga y el «atrás» siguiente
     // llega al sistema, que cierra la app.
@@ -197,7 +230,9 @@ fun SjfApp(vm: AppViewModel) {
 
     // Los Snackbars se dibujan en la superficie más alta: una hoja modal
     // abierta taparía el host del Scaffold.
+    val enElSitio = documento as? EstadoDocumento.EnElSitio
     val host = when {
+        detalleSentencia != null && enElSitio == null -> "sentencia"
         lectura != null -> "reader"
         showBatchActions -> "batch"
         selected != null -> "detail"
@@ -205,70 +240,99 @@ fun SjfApp(vm: AppViewModel) {
     }
     val snackbarSlot: @Composable () -> Unit = { AppSnackbarHost(snackbarHostState) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { if (host == "app") snackbarSlot() },
-        bottomBar = {
-            Column {
-                // Barra de acciones por lote cuando hay selección activa.
-                AnimatedVisibility(
-                    visible = tab == TAB_SEARCH && searchState.selectionMode && searchState.selected.isNotEmpty(),
-                    enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                    exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
-                ) {
-                    BatchSelectionBar(
-                        count = searchState.selected.size,
-                        batchState = batchState,
-                        onDownload = { vm.downloadBatch(vm.getSelectedTesis()) },
-                        onMoreActions = { showBatchActions = true }
-                    )
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    tonalElevation = 0.dp
-                ) {
-                    navItems.forEachIndexed { index, item ->
-                        val isSelected = tab == index
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = {
-                                // La pestaña «Buscar» siempre lleva a la pantalla de inicio
-                                // (búsqueda nueva), venga de donde venga.
-                                if (index == TAB_SEARCH) {
-                                    vm.exitSelection()
-                                    vm.volverAlInicio()
-                                    focusManager.clearFocus()
-                                }
-                                selectTab(index)
-                            },
-                            icon = {
-                                Icon(if (isSelected) item.selectedIcon else item.icon, contentDescription = null)
-                            },
-                            // Tamaño fijo: con el texto ampliado los nombres no caben en cinco pestañas.
-                            label = { Text(item.label, fontSize = 12.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                indicatorColor = MaterialTheme.colorScheme.primaryContainer
-                            )
+    Box(Modifier.fillMaxSize()) {
+        pagina?.let {
+            SitioOficial(
+                it, titulo = enElSitio?.titulo.orEmpty(), visible = enElSitio != null,
+                onContexto = sentencias::usarContexto, onCerrar = sentencias::cancelarDocumento
+            )
+        }
+        Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = { if (host == "app") snackbarSlot() },
+            bottomBar = {
+                Column {
+                    // Barra de acciones por lote cuando hay selección activa.
+                    AnimatedVisibility(
+                        visible = tab == TAB_SEARCH && searchState.selectionMode && searchState.selected.isNotEmpty(),
+                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+                    ) {
+                        BatchSelectionBar(
+                            count = searchState.selected.size,
+                            batchState = batchState,
+                            onDownload = { vm.downloadBatch(vm.getSelectedTesis()) },
+                            onMoreActions = { showBatchActions = true }
                         )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp
+                    ) {
+                        navItems.forEachIndexed { index, item ->
+                            val isSelected = tab == index
+                            NavigationBarItem(
+                                selected = isSelected,
+                                onClick = {
+                                    // La pestaña «Buscar» siempre lleva a la pantalla de inicio
+                                    // (búsqueda nueva), venga de donde venga.
+                                    if (index == TAB_SEARCH) {
+                                        vm.exitSelection()
+                                        if (verSentencias) sentencias.volverAlInicio() else vm.volverAlInicio()
+                                        focusManager.clearFocus()
+                                    }
+                                    selectTab(index)
+                                },
+                                icon = {
+                                    Icon(if (isSelected) item.selectedIcon else item.icon, contentDescription = null)
+                                },
+                                // Tamaño fijo: con el texto ampliado los nombres no caben en cinco pestañas.
+                                label = { Text(item.label, fontSize = 12.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Visible) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    indicatorColor = MaterialTheme.colorScheme.primaryContainer
+                                )
+                            )
+                        }
                     }
                 }
             }
-        }
-    ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            when (tab) {
-                0 -> SearchScreen(vm, listState = resultsListState)
-                1 -> SavedScreen(vm, onBrowse = { selectTab(TAB_SEARCH) })
-                2 -> DownloadsScreen(vm)
-                3 -> HistoryScreen(vm, onReRun = { query -> selectTab(TAB_SEARCH); vm.search(query) })
-                4 -> SettingsScreen(vm, debugContent = { DebugPanel(vm) })
+        ) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                when (tab) {
+                    0 -> {
+                        val selector: @Composable () -> Unit = {
+                            SelectorFuente(verSentencias, Modifier.padding(start = Margen, end = Margen, top = 4.dp, bottom = 4.dp)) {
+                                focusManager.clearFocus()
+                                sentencias.mostrar(it)
+                            }
+                        }
+                        if (verSentencias) SentenciasScreen(sentencias, sentenciasListState, selector)
+                        else SearchScreen(vm, listState = resultsListState, selector = selector)
+                    }
+                    1 -> SavedScreen(vm, sentencias, onBrowse = { selectTab(TAB_SEARCH) })
+                    2 -> DownloadsScreen(vm)
+                    3 -> HistoryScreen(vm, onReRun = { query -> sentencias.mostrar(false); selectTab(TAB_SEARCH); vm.search(query) })
+                    4 -> SettingsScreen(vm, debugContent = { DebugPanel(vm) })
+                }
             }
         }
+    }
+
+    // Filtros y detalle de sentencias. Mientras la página oficial está al
+    // frente el detalle se oculta, porque es una ventana aparte y la taparía.
+    edicionFiltros?.let {
+        FiltrosSentencias(
+            it, onCambio = sentencias::editarFiltros, onReintentar = { sentencias.pedirOpciones() },
+            onAplicar = sentencias::aplicarFiltros, onCerrar = sentencias::cerrarFiltros
+        )
+    }
+    detalleSentencia?.takeIf { enElSitio == null }?.let {
+        DetalleSentenciaScreen(sentencias, it, documento, snackbarHost = { if (host == "sentencia") snackbarSlot() })
     }
 
     // Hoja de detalle.

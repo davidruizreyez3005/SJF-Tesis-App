@@ -1,8 +1,20 @@
-# SJF Tesis v2.10.0
+# SJF Tesis v2.11.0
 
-App Android para consultar el Semanario Judicial de la Federación.
+App Android para consultar el Semanario Judicial de la Federación y las sentencias del Poder Judicial de la Federación.
 
-## Novedades de esta versión (2.10.0)
+## Novedades de esta versión (2.11.0)
+
+### ⚖️ Búsqueda de sentencias
+- En **Buscar** hay ahora un selector **Tesis | Sentencias**. Sentencias consulta el Buscador de Sentencias (SISE) del Poder Judicial de la Federación, con más de 11 millones de sentencias de juzgados y tribunales federales
+- **Busca por tema o por expediente**: «pensión alimenticia» busca en el tema y el contenido; «123/2024» busca ese expediente. Puedes pedir la frase exacta, cualquier palabra, palabras cercanas o que no contenga algo
+- **Filtros** por materia, tipo de asunto, circuito, estado, ciudad, tipo de órgano, especialidad, órgano y fecha, con el número de sentencias de cada opción
+- **Detalle del asunto**: síntesis completa, coincidencias con tu búsqueda, resoluciones del expediente, datos de captura y acuerdos publicados
+- **Sentencia en PDF**: el botón «Sentencia» guarda la versión pública en Descargas
+- **Citar** para un escrito, en una línea o como ficha; **guardar** sentencias junto a tus tesis y compartirlas
+
+La consulta se hace a través de la página oficial, que se abre dentro de la app como visitante, sin cuenta. Si el sitio no entrega la sentencia por sí solo, la app muestra la página para que toques el ícono de descarga. Necesita Android System WebView, que ya viene en el teléfono.
+
+## Novedades de la versión 2.10.0
 
 ### 📄 PDF con el nuevo diseño
 - **Todos los documentos** —tesis, ejecutorias, votos, expedientes y compilaciones— llevan ahora el diseño de la app: logotipo, tipo y clave arriba, rubro destacado y ficha de localización clara

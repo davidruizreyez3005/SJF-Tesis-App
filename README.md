@@ -5,6 +5,7 @@ App Android nativa para consultar, leer y descargar tesis y jurisprudencias del 
 ## ✨ Funciones principales
 
 - **🔍 Búsqueda en tiempo real** contra `sjf2.scjn.gob.mx`, con filtros combinables por tipo (Jurisprudencia / Tesis Aislada) y materia (Penal, Civil, Laboral, Constitucional). Repite automáticamente palabra por palabra si la frase completa no arroja resultados.
+- **⚖️ Sentencias**: búsqueda en el Buscador de Sentencias (SISE) del Poder Judicial de la Federación por tema, expediente y filtros, con síntesis, resoluciones, acuerdos, cita y versión pública en PDF.
 - **⚡ Cachés en memoria**: los detalles consultados se guardan en un LRU (reabrir una tesis es instantáneo), las búsquedas repetidas se sirven de caché con TTL de 5 minutos y el microservicio correcto se recuerda por registro — sin probar los 4 endpoints cada vez.
 - **🔄 Pull-to-refresh**: desliza hacia abajo en los resultados para reconsultar la SCJN; si la red falla, conservas lo que ya está en pantalla.
 - **📚 Precedentes y votos**: los precedentes de la tesis (ejecutorias) con su localización y la sentencia completa, los asuntos que la integran y los votos particulares, concurrentes y aclaratorios con su texto completo.
@@ -50,6 +51,7 @@ app/src/main/java/mx/sjf/tesis/
 │   ├── local/Store.kt                    # SharedPreferences: settings, saved, history
 │   ├── remote/SjfApi.kt                  # Cliente OkHttp, sesión Incapsula, reintentos ante el firewall
 │   ├── remote/DetalleVariants.kt         # Variantes de edición del endpoint de detalle
+│   ├── remote/sise/                      # Buscador de Sentencias: SesionSise (página oficial en un WebView), SiseApi, SiseJson, DescargaSise
 │   └── util/
 │       ├── TextUtils.kt                 # foldAccents, parseFecha, sanitizeFileName
 │       ├── HtmlUtils.kt                 # decodificarEntidades, limpiarHtml, parrafosDeTexto
@@ -69,6 +71,7 @@ app/src/main/java/mx/sjf/tesis/
 │   ├── navigation/SjfApp.kt             # Scaffold + NavigationBar
 │   └── screens/
 │       ├── search/SearchScreen.kt
+│       ├── sentencias/                  # Búsqueda, filtros y detalle de sentencias
 │       ├── saved/SavedScreen.kt
 │       ├── downloads/DownloadsScreen.kt
 │       ├── history/HistoryScreen.kt
@@ -78,7 +81,7 @@ app/src/main/java/mx/sjf/tesis/
 │       ├── batch/BatchActionSheet.kt    # Acciones por lote
 │       ├── citation/CitationDialog.kt   # Constructor de citas
 │       └── debug/DebugSheet.kt          # Panel de registro de red (Ajustes › Avanzado)
-└── viewmodel/AppViewModel.kt            # Estado único de la app
+└── viewmodel/                           # AppViewModel (tesis) y SentenciasViewModel
 ```
 
 ## 🚀 Build
@@ -124,9 +127,18 @@ La API pública del microservicio `sjftesismicroservice`:
 
 El cuerpo oficial de búsqueda replica el del sitio, con `classifiers` por época (todas), tipo de documento y materia, y `searchTerms` con campos `localizacionBusqueda`, `rubro`, `texto`.
 
+### Buscador de Sentencias (SISE)
+
+El servicio `apisise.cjf.gob.mx` solo atiende a su propia página, que abre una
+sesión de visitante por sí misma. La app **no contiene las credenciales del
+sitio**: carga `ejusticia.cjf.gob.mx/BuscadorSISE` en un WebView y hace las
+consultas desde esa página (`data/remote/sise/SesionSise.kt`). La versión
+pública de cada sentencia se descarga de la dirección que entrega el sitio, y
+solo de servidores oficiales por HTTPS.
+
 ## ⚖️ Aviso
 
-Aplicación **no oficial**. Los datos provienen de fuentes públicas de la Suprema Corte de Justicia de la Nación. Esta app no está afiliada ni respaldada por la SCJN.
+Aplicación **no oficial**. Los datos provienen de fuentes públicas de la Suprema Corte de Justicia de la Nación y del Poder Judicial de la Federación. Esta app no está afiliada ni respaldada por ellos.
 
 ## 📝 Licencia
 

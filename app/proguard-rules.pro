@@ -8,3 +8,8 @@
 
 # Números de línea en los errores.
 -keepattributes SourceFile,LineNumberTable
+
+# Métodos que llama la página del buscador de sentencias (ver SesionSise).
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}

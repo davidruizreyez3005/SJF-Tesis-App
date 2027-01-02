@@ -108,10 +108,15 @@ private val suggestions = listOf(
     "acceso a la información", "responsabilidad civil", "subordinación"
 )
 
-private val esMx = Locale("es", "MX")
+internal val esMx = Locale("es", "MX")
 
 @Composable
-fun SearchScreen(vm: AppViewModel, listState: LazyListState) {
+fun SearchScreen(
+    vm: AppViewModel,
+    listState: LazyListState,
+    /** Selector de fuente (tesis o sentencias), bajo el encabezado. */
+    selector: @Composable () -> Unit = {}
+) {
     val state by vm.search.collectAsState()
     val saved by vm.saved.collectAsState()
     val history by vm.history.collectAsState()
@@ -130,6 +135,7 @@ fun SearchScreen(vm: AppViewModel, listState: LazyListState) {
                 onToggleSelection = vm::toggleSelectionMode,
                 onSelectAll = vm::selectAllResults
             )
+            if (!state.selectionMode) selector()
             SearchBarRow(
                 query = state.query,
                 onQueryChange = vm::updateQuery,
@@ -283,13 +289,14 @@ private fun ResultsList(
 }
 
 @Composable
-private fun HeaderRow(
-    selectionMode: Boolean,
-    selectedCount: Int,
-    allSelected: Boolean,
-    canSelect: Boolean,
-    onToggleSelection: () -> Unit,
-    onSelectAll: () -> Unit
+internal fun HeaderRow(
+    selectionMode: Boolean = false,
+    selectedCount: Int = 0,
+    allSelected: Boolean = false,
+    canSelect: Boolean = false,
+    onToggleSelection: () -> Unit = {},
+    onSelectAll: () -> Unit = {},
+    detalle: String = "Semanario Judicial de la Federación"
 ) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = if (selectionMode) 8.dp else Margen, end = 8.dp, top = 4.dp),
@@ -325,7 +332,7 @@ private fun HeaderRow(
                     style = MaterialTheme.typography.titleLarge
                 )
                 Text(
-                    "Semanario Judicial de la Federación",
+                    detalle,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -346,7 +353,12 @@ private fun HeaderRow(
 }
 
 @Composable
-private fun SearchBarRow(query: String, onQueryChange: (String) -> Unit, onSearch: () -> Unit) {
+internal fun SearchBarRow(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    sugerencia: String = "Rubro, texto o registro"
+) {
     // Campo + botón «Buscar» visible: no todos usan la tecla de búsqueda del
     // teclado. Con el campo vacío, buscar muestra las tesis más recientes.
     Row(
@@ -359,7 +371,7 @@ private fun SearchBarRow(query: String, onQueryChange: (String) -> Unit, onSearc
             modifier = Modifier.weight(1f),
             placeholder = {
                 Text(
-                    "Rubro, texto o registro",
+                    sugerencia,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -444,7 +456,7 @@ private fun FilterRow(
 }
 
 @Composable
-private fun <T> DropdownChip(
+internal fun <T> DropdownChip(
     label: String,
     active: Boolean,
     options: List<T>,
@@ -636,13 +648,13 @@ private fun SearchIdle(recent: List<HistoryEntry>, onSearch: (String) -> Unit) {
  * siguiente página y reintento manual solo si la carga automática falló.
  */
 @Composable
-private fun AutoLoadFooter(loading: Boolean, onRetry: () -> Unit) {
+internal fun AutoLoadFooter(loading: Boolean, texto: String = "Cargando más tesis…", onRetry: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
         if (loading) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
-                Text("Cargando más tesis…", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(texto, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             OutlineButton("Reintentar", onClick = onRetry)

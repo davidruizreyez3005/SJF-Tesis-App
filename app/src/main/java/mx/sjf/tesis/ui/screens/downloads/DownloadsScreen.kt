@@ -259,7 +259,7 @@ private fun DownloadedFileCard(
 
 private fun iconoDe(tipo: TipoArchivo, mimeType: String): ImageVector = when (tipo) {
     TipoArchivo.TESIS -> Icons.Outlined.Description
-    TipoArchivo.EJECUTORIA -> Icons.Outlined.Gavel
+    TipoArchivo.EJECUTORIA, TipoArchivo.SENTENCIA -> Icons.Outlined.Gavel
     TipoArchivo.VOTO -> Icons.Outlined.RecordVoiceOver
     TipoArchivo.EXPEDIENTE, TipoArchivo.COMPILACION -> Icons.AutoMirrored.Outlined.LibraryBooks
     TipoArchivo.DOCUMENTOS, TipoArchivo.LOTE -> Icons.Outlined.FolderZip
@@ -269,7 +269,7 @@ private fun iconoDe(tipo: TipoArchivo, mimeType: String): ImageVector = when (ti
 /**
  * Consulta MediaStore para listar archivos PDF y ZIP en Documents/SJF_Tesis/.
  * En Android 10+ filtra por RELATIVE_PATH; en Android 9- filtra por prefijo
- * del nombre (Tesis_, Ejecutoria_, Voto_, Expediente_ o SJF_Tesis_).
+ * del nombre (ver [PREFIJOS_PROPIOS]).
  */
 private fun queryDownloadedFiles(context: android.content.Context): List<DownloadedFile> {
     val results = mutableListOf<DownloadedFile>()
@@ -285,8 +285,9 @@ private fun queryDownloadedFiles(context: android.content.Context): List<Downloa
 
     // Intento 1: filtrar por RELATIVE_PATH (Android 10+)
     runCatching {
-        val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND (${MediaStore.MediaColumns.MIME_TYPE} = ? OR ${MediaStore.MediaColumns.MIME_TYPE} = ?)"
-        val selectionArgs = arrayOf("%SJF_Tesis%", "application/pdf", "application/zip")
+        val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} LIKE ? AND (${MediaStore.MediaColumns.MIME_TYPE} = ? OR ${MediaStore.MediaColumns.MIME_TYPE} = ? OR ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?)"
+        // Algunas sentencias son documentos de Word.
+        val selectionArgs = arrayOf("%SJF_Tesis%", "application/pdf", "application/zip", "Sentencia_%")
         context.contentResolver.query(collection, projection, selection, selectionArgs, sortOrder)?.use { cursor ->
             val idCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
             val nameCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
@@ -309,8 +310,8 @@ private fun queryDownloadedFiles(context: android.content.Context): List<Downloa
     // Intento 2 (fallback Android 9-): listar todos los PDF/ZIP y filtrar por nombre
     if (results.isEmpty()) {
         runCatching {
-            val selection = "${MediaStore.MediaColumns.MIME_TYPE} = ? OR ${MediaStore.MediaColumns.MIME_TYPE} = ?"
-            val selectionArgs = arrayOf("application/pdf", "application/zip")
+            val selection = "${MediaStore.MediaColumns.MIME_TYPE} = ? OR ${MediaStore.MediaColumns.MIME_TYPE} = ? OR ${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?"
+            val selectionArgs = arrayOf("application/pdf", "application/zip", "Sentencia_%")
             context.contentResolver.query(collection, projection, selection, selectionArgs, sortOrder)?.use { cursor ->
                 val idCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
                 val nameCol = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
@@ -347,4 +348,4 @@ private fun formatDate(timestamp: Long): String {
 }
 
 /** Prefijos de los archivos que genera la app (ver [mx.sjf.tesis.pdf.DocumentosPdf]). */
-private val PREFIJOS_PROPIOS = listOf("Tesis_", "Ejecutoria_", "Voto_", "Expediente_", "SJF_Tesis_")
+private val PREFIJOS_PROPIOS = listOf("Tesis_", "Ejecutoria_", "Voto_", "Expediente_", "Sentencia_", "SJF_Tesis_")

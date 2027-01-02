@@ -1,5 +1,6 @@
 package mx.sjf.tesis
 
+import mx.sjf.tesis.viewmodel.SentenciasViewModel
 import mx.sjf.tesis.ui.theme.LightColors
 import mx.sjf.tesis.ui.theme.DarkColors
 import androidx.compose.ui.graphics.toArgb
@@ -31,6 +32,7 @@ import mx.sjf.tesis.viewmodel.AppViewModel
 class MainActivity : ComponentActivity() {
 
     private val vm: AppViewModel by viewModels()
+    private val sentencias: SentenciasViewModel by viewModels()
 
     // Registro de permiso de escritura para Android 9 y anteriores.
     // Android 10+ usa MediaStore y no requiere este permiso.
@@ -69,7 +71,7 @@ class MainActivity : ComponentActivity() {
             }
             SjfTheme(darkTheme = dark, fontScale = settings.fontScale) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    SjfApp(vm)
+                    SjfApp(vm, sentencias)
                 }
             }
         }

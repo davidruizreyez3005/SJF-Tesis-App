@@ -5,6 +5,7 @@ enum class TipoArchivo(val etiqueta: String) {
     TESIS("Tesis"),
     EJECUTORIA("Ejecutoria"),
     VOTO("Voto"),
+    SENTENCIA("Sentencia"),
     EXPEDIENTE("Expediente"),
     DOCUMENTOS("Documentos de la tesis"),
     COMPILACION("Compilación"),
@@ -40,6 +41,11 @@ fun describirArchivo(nombre: String): ArchivoDescrito {
         base.startsWith("Expediente_") -> ArchivoDescrito(TipoArchivo.EXPEDIENTE, claveYRegistro(partes("Expediente_")))
         base.startsWith("Ejecutoria_") -> ArchivoDescrito(TipoArchivo.EJECUTORIA, claveYRegistro(partes("Ejecutoria_")))
         base.startsWith("Voto_") -> ArchivoDescrito(TipoArchivo.VOTO, claveYRegistro(partes("Voto_")))
+        base.startsWith("Sentencia_") -> {
+            val p = partes("Sentencia_")
+            val neun = p.getOrNull(1)?.let { "NEUN $it" }
+            ArchivoDescrito(TipoArchivo.SENTENCIA, listOfNotNull(p.getOrNull(0)?.replace('-', '/'), neun).joinToString(" · ").ifBlank { nombre })
+        }
         base.startsWith("SJF_Tesis_Compilacion") -> ArchivoDescrito(TipoArchivo.COMPILACION, "Varias tesis en un PDF")
         base.startsWith("SJF_Tesis_Combinado") -> ArchivoDescrito(TipoArchivo.COMPILACION, "Varias tesis en un PDF")
         base.startsWith("SJF_Tesis_") -> ArchivoDescrito(TipoArchivo.LOTE, "Un PDF por tesis")
