@@ -9,6 +9,11 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
 
+    <!-- «Preguntar a Claude» comparte el texto con esa app, si está instalada. -->
+    <queries>
+        <package android:name="com.anthropic.claude" />
+    </queries>
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -56,7 +61,8 @@
             </intent-filter>
 
             <!-- «Compartir» desde el navegador u otra app: un enlace abre el
-                 documento; cualquier otro texto se busca. -->
+                 documento, una respuesta de Claude con búsquedas las muestra, y
+                 cualquier otro texto se busca. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />

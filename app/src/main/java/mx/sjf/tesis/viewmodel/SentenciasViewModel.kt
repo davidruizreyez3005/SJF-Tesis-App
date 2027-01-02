@@ -23,6 +23,7 @@ import mx.sjf.tesis.data.model.DocumentoSise
 import mx.sjf.tesis.data.model.ModoTexto
 import mx.sjf.tesis.data.model.OpcionSise
 import mx.sjf.tesis.data.model.OrdenSentencias
+import mx.sjf.tesis.data.model.PaginaSentencias
 import mx.sjf.tesis.data.model.Resolucion
 import mx.sjf.tesis.data.model.SeccionRegistro
 import mx.sjf.tesis.data.model.Sentencia
@@ -90,7 +91,7 @@ sealed interface EstadoDocumento {
 }
 
 /** Búsqueda de sentencias en el Buscador de Sentencias (SISE) del Poder Judicial de la Federación. */
-class SentenciasViewModel(app: Application) : AndroidViewModel(app) {
+class SentenciasViewModel(app: Application) : AndroidViewModel(app), ClaudeViewModel.FuenteSentencias {
 
     private val transporte: TransporteSise = fabricaDeTransporte(app)
     private val api = SiseApi(transporte)
@@ -169,6 +170,15 @@ class SentenciasViewModel(app: Application) : AndroidViewModel(app) {
         _estado.update { it.copy(texto = texto) }
         lanzar(_estado.value.consulta.copy(texto = texto.trim()))
     }
+
+    /** Muestra los resultados de una consulta ya armada. */
+    fun buscar(c: ConsultaSentencias) = lanzar(c)
+
+    override suspend fun consultar(c: ConsultaSentencias): PaginaSentencias = api.buscar(c)
+
+    override suspend fun conSintesisCompleta(s: Sentencia): Sentencia =
+        (cargar("síntesis") { api.sintesis(s.neun, s.sintesisOrden) } as? Carga.Listo)?.dato
+            ?.takeIf { it.isNotBlank() }?.let { s.copy(sintesis = it) } ?: s
 
     fun cambiarModo(modo: ModoTexto) {
         val c = _estado.value.consulta.copy(modo = modo)

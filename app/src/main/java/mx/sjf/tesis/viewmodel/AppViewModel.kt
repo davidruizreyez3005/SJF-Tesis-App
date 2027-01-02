@@ -310,6 +310,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         if (q.isNotEmpty()) store.addHistory(q)
     }
 
+    /** Búsqueda con materia ya elegida (null: todas) y sin los demás filtros. */
+    fun buscarCon(query: String, materia: String?) {
+        exitSelection()
+        _search.update {
+            it.copy(tipo = TipoFilter.TODOS, materia = MateriaFilter.entries.find { m -> m.materia == materia } ?: MateriaFilter.TODAS)
+        }
+        search(query)
+    }
+
     /**
      * Refresca los resultados actuales (pull-to-refresh). Invalida las cachés
      * de la API y, si la red falla, conserva los resultados en pantalla en

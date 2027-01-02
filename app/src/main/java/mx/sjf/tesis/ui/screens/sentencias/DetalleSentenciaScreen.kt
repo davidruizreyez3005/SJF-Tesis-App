@@ -95,7 +95,7 @@ fun DetalleSentenciaScreen(
                         )
                         Text("NEUN ${s.neun}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    IconButton(onClick = ::abrirSitio) { Icon(Icons.AutoMirrored.Outlined.OpenInNew, "Ver en el sitio oficial") }
+                    IconButton(onClick = { abrirSitio() }) { Icon(Icons.AutoMirrored.Outlined.OpenInNew, "Ver en el sitio oficial") }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 Box(Modifier.weight(1f)) {

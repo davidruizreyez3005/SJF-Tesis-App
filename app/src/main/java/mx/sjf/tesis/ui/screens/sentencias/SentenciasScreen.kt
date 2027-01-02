@@ -106,7 +106,7 @@ fun SelectorFuente(sentencias: Boolean, modifier: Modifier = Modifier, onCambio:
 
 /** Búsqueda en el Buscador de Sentencias (SISE) del Poder Judicial de la Federación. */
 @Composable
-fun SentenciasScreen(vm: SentenciasViewModel, listState: LazyListState, selector: @Composable () -> Unit) {
+fun SentenciasScreen(vm: SentenciasViewModel, listState: LazyListState, selector: @Composable () -> Unit, preguntar: @Composable () -> Unit = {}) {
     val estado by vm.estado.collectAsState()
     val guardadas by vm.guardadas.collectAsState()
     val recientes by vm.recientes.collectAsState()
@@ -154,7 +154,7 @@ fun SentenciasScreen(vm: SentenciasViewModel, listState: LazyListState, selector
                     actionLabel = "Reintentar",
                     onAction = vm::reintentar
                 ) }
-                "inicio" -> Inicio(total, recientes, onBuscar = { foco.clearFocus(); vm.buscar(it) }, onFiltrar = { vm.abrirFiltros() })
+                "inicio" -> Inicio(total, recientes, preguntar, onBuscar = { foco.clearFocus(); vm.buscar(it) }, onFiltrar = { vm.abrirFiltros() })
                 "vacio" -> Desplazable { SinResultados(estado, vm) }
                 else -> Resultados(estado, listState, ids, vm)
             }
@@ -408,9 +408,10 @@ fun TarjetaSentencia(s: Sentencia, consulta: String, guardada: Boolean, onClick:
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Inicio(total: String, recientes: List<String>, onBuscar: (String) -> Unit, onFiltrar: () -> Unit) {
+private fun Inicio(total: String, recientes: List<String>, preguntar: @Composable () -> Unit, onBuscar: (String) -> Unit, onFiltrar: () -> Unit) {
     val c = MaterialTheme.colorScheme
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Margen, vertical = 20.dp)) {
+        preguntar()
         Row(
             Modifier.fillMaxWidth().clip(FormaControl).background(c.primaryContainer).clickable(onClick = onFiltrar).padding(16.dp),
             verticalAlignment = Alignment.CenterVertically

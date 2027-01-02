@@ -28,11 +28,13 @@ import mx.sjf.tesis.data.util.enlaceSjf
 import mx.sjf.tesis.ui.navigation.SjfApp
 import mx.sjf.tesis.ui.theme.SjfTheme
 import mx.sjf.tesis.viewmodel.AppViewModel
+import mx.sjf.tesis.viewmodel.ClaudeViewModel
 
 class MainActivity : ComponentActivity() {
 
     private val vm: AppViewModel by viewModels()
     private val sentencias: SentenciasViewModel by viewModels()
+    private val claude: ClaudeViewModel by viewModels()
 
     // Registro de permiso de escritura para Android 9 y anteriores.
     // Android 10+ usa MediaStore y no requiere este permiso.
@@ -71,7 +73,7 @@ class MainActivity : ComponentActivity() {
             }
             SjfTheme(darkTheme = dark, fontScale = settings.fontScale) {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    SjfApp(vm, sentencias)
+                    SjfApp(vm, sentencias, claude)
                 }
             }
         }
@@ -84,7 +86,8 @@ class MainActivity : ComponentActivity() {
 
     /**
      * Un enlace del Semanario (abierto o compartido) muestra su documento.
-     * Otro texto compartido se busca.
+     * Una respuesta de Claude con búsquedas sugeridas muestra esa lista, y
+     * otro texto compartido se busca.
      */
     private fun atenderEnlace(intent: Intent?) {
         val texto = when (intent?.action) {
@@ -92,6 +95,12 @@ class MainActivity : ComponentActivity() {
             Intent.ACTION_SEND -> intent.getStringExtra(Intent.EXTRA_TEXT)
             else -> null
         }?.trim()?.takeIf { it.isNotEmpty() } ?: return
+        if (intent?.action == Intent.ACTION_SEND && claude.recibirCompartido(texto)) {
+            vm.cerrarLectura()
+            vm.closeDetail()
+            sentencias.cerrarDetalle()
+            return
+        }
         val enlace = enlaceSjf(texto)
         when {
             enlace != null -> vm.abrirEnlace(enlace)

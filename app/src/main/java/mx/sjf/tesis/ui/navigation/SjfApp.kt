@@ -93,7 +93,11 @@ import mx.sjf.tesis.ui.screens.history.HistoryScreen
 import mx.sjf.tesis.ui.screens.saved.SavedScreen
 import mx.sjf.tesis.ui.screens.search.SearchScreen
 import mx.sjf.tesis.ui.screens.settings.SettingsScreen
+import mx.sjf.tesis.ui.screens.claude.ClaudeScreen
+import mx.sjf.tesis.ui.screens.claude.TarjetaClaude
 import mx.sjf.tesis.viewmodel.AppViewModel
+import mx.sjf.tesis.viewmodel.Carga
+import mx.sjf.tesis.viewmodel.ClaudeViewModel
 import mx.sjf.tesis.viewmodel.UiAction
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -115,7 +119,7 @@ private val navItems = listOf(
 private const val SALIDA_MS = 2_500L
 
 @Composable
-fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
+fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel, claude: ClaudeViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(TAB_SEARCH) }
     var showBatchActions by remember { mutableStateOf(false) }
     var citationFor by remember { mutableStateOf<Tesis?>(null) }
@@ -130,6 +134,7 @@ fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
     val detalleSentencia by sentencias.detalle.collectAsState()
     val documento by sentencias.documento.collectAsState()
     val pagina by sentencias.vista.collectAsState()
+    val estadoClaude by claude.estado.collectAsState()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val focusManager = LocalFocusManager.current
@@ -186,7 +191,7 @@ fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
     LaunchedEffect(Unit) { sentencias.abrirArchivo.collect(::handleAction) }
 
     LaunchedEffect(Unit) {
-        merge(vm.messages, sentencias.mensajes).collect { msg ->
+        merge(vm.messages, sentencias.mensajes, claude.mensajes).collect { msg ->
             // Un mensaje nuevo reemplaza al anterior en lugar de hacer cola.
             snackbarHostState.currentSnackbarData?.dismiss()
             launch {
@@ -204,7 +209,8 @@ fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
     // abiertos manejan su propio «atrás» antes que todo esto):
     //  1. modo selección → lo cierra;
     //  2. otra pestaña → vuelve a «Buscar»;
-    //  3. resultados de una búsqueda → vuelve a la pantalla de inicio;
+    //  3. resultados de una búsqueda → vuelve a la pantalla de inicio (o a la
+    //     lista de «Preguntar a Claude», si salieron de ella);
     //  4. inicio → pide confirmación; un segundo «atrás» sale de la app.
     val enResultados = tab == TAB_SEARCH && !searchState.selectionMode && (
         if (verSentencias) estadoSentencias.buscado || estadoSentencias.texto.isNotBlank() || estadoSentencias.consulta.cuantosFiltros > 0
@@ -219,8 +225,13 @@ fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
     BackHandler(enabled = !searchState.selectionMode && tab != TAB_SEARCH) { selectTab(TAB_SEARCH) }
     BackHandler(enabled = enResultados) {
         focusManager.clearFocus()
-        if (verSentencias) sentencias.volverAlInicio() else vm.volverAlInicio()
+        when {
+            estadoClaude.enResultados -> claude.abrir()
+            verSentencias -> sentencias.volverAlInicio()
+            else -> vm.volverAlInicio()
+        }
     }
+    LaunchedEffect(enResultados) { if (!enResultados) claude.olvidarOrigen() }
     // Con la salida pendiente este manejador se apaga y el «atrás» siguiente
     // llega al sistema, que cierra la app.
     BackHandler(enabled = enInicio && !salidaPendiente) {
@@ -232,6 +243,7 @@ fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
     // abierta taparía el host del Scaffold.
     val enElSitio = documento as? EstadoDocumento.EnElSitio
     val host = when {
+        estadoClaude.visible -> "claude"
         detalleSentencia != null && enElSitio == null -> "sentencia"
         lectura != null -> "reader"
         showBatchActions -> "batch"
@@ -311,8 +323,11 @@ fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
                                 sentencias.mostrar(it)
                             }
                         }
-                        if (verSentencias) SentenciasScreen(sentencias, sentenciasListState, selector)
-                        else SearchScreen(vm, listState = resultsListState, selector = selector)
+                        val preguntar: @Composable () -> Unit = {
+                            TarjetaClaude(estadoClaude) { focusManager.clearFocus(); claude.abrir() }
+                        }
+                        if (verSentencias) SentenciasScreen(sentencias, sentenciasListState, selector, preguntar)
+                        else SearchScreen(vm, listState = resultsListState, selector = selector, preguntar = preguntar)
                     }
                     1 -> SavedScreen(vm, sentencias, onBrowse = { selectTab(TAB_SEARCH) })
                     2 -> DownloadsScreen(vm)
@@ -356,6 +371,20 @@ fun SjfApp(vm: AppViewModel, sentencias: SentenciasViewModel) {
             snackbarHost = { if (host == "reader") snackbarSlot() }
         )
     }
+
+    // «Preguntar a Claude».
+    if (estadoClaude.visible) ClaudeScreen(
+        claude, estadoClaude, sentencias,
+        onVer = { r ->
+            val b = r.busqueda
+            claude.verResultados()
+            sentencias.mostrar(b.enSentencias)
+            if (b.enSentencias) sentencias.buscar(b.consulta((r.hallazgos as? Carga.Listo)?.dato?.modo ?: b.modo))
+            else vm.buscarCon(b.frase, b.materiaAplicada)
+            selectTab(TAB_SEARCH)
+        },
+        snackbarHost = { if (host == "claude") snackbarSlot() }
+    )
 
     // Diálogo de cita.
     citationFor?.let { pedida ->

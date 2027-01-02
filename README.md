@@ -6,6 +6,7 @@ App Android nativa para consultar, leer y descargar tesis y jurisprudencias del 
 
 - **🔍 Búsqueda en tiempo real** contra `sjf2.scjn.gob.mx`, con filtros combinables por tipo (Jurisprudencia / Tesis Aislada) y materia (Penal, Civil, Laboral, Constitucional). Repite automáticamente palabra por palabra si la frase completa no arroja resultados.
 - **⚖️ Sentencias**: búsqueda en el Buscador de Sentencias (SISE) del Poder Judicial de la Federación por tema, expediente y filtros, con síntesis, resoluciones, acuerdos, cita y versión pública en PDF.
+- **💬 Preguntar a Claude**: describe un asunto con tus palabras; Claude (en su app, con la cuenta del usuario) propone las búsquedas, SJF Tesis las hace y le devuelve los resultados reales. Sin clave de API ni conexión directa con Anthropic.
 - **⚡ Cachés en memoria**: los detalles consultados se guardan en un LRU (reabrir una tesis es instantáneo), las búsquedas repetidas se sirven de caché con TTL de 5 minutos y el microservicio correcto se recuerda por registro — sin probar los 4 endpoints cada vez.
 - **🔄 Pull-to-refresh**: desliza hacia abajo en los resultados para reconsultar la SCJN; si la red falla, conservas lo que ya está en pantalla.
 - **📚 Precedentes y votos**: los precedentes de la tesis (ejecutorias) con su localización y la sentencia completa, los asuntos que la integran y los votos particulares, concurrentes y aclaratorios con su texto completo.
@@ -71,6 +72,7 @@ app/src/main/java/mx/sjf/tesis/
 │   ├── navigation/SjfApp.kt             # Scaffold + NavigationBar
 │   └── screens/
 │       ├── search/SearchScreen.kt
+│       ├── claude/                      # «Preguntar a Claude»: asunto, lista de búsquedas y resultados
 │       ├── sentencias/                  # Búsqueda, filtros y detalle de sentencias
 │       ├── saved/SavedScreen.kt
 │       ├── downloads/DownloadsScreen.kt
@@ -81,7 +83,7 @@ app/src/main/java/mx/sjf/tesis/
 │       ├── batch/BatchActionSheet.kt    # Acciones por lote
 │       ├── citation/CitationDialog.kt   # Constructor de citas
 │       └── debug/DebugSheet.kt          # Panel de registro de red (Ajustes › Avanzado)
-└── viewmodel/                           # AppViewModel (tesis) y SentenciasViewModel
+└── viewmodel/                           # AppViewModel (tesis), SentenciasViewModel y ClaudeViewModel
 ```
 
 ## 🚀 Build

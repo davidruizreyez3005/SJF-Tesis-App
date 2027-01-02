@@ -115,7 +115,9 @@ fun SearchScreen(
     vm: AppViewModel,
     listState: LazyListState,
     /** Selector de fuente (tesis o sentencias), bajo el encabezado. */
-    selector: @Composable () -> Unit = {}
+    selector: @Composable () -> Unit = {},
+    /** Acceso a «Preguntar a Claude», arriba de la pantalla de inicio. */
+    preguntar: @Composable () -> Unit = {}
 ) {
     val state by vm.search.collectAsState()
     val saved by vm.saved.collectAsState()
@@ -184,6 +186,7 @@ fun SearchScreen(
                     "loading" -> Column { ResultSkeleton() }
                     "idle" -> SearchIdle(
                         recent = history.take(5),
+                        preguntar = preguntar,
                         onSearch = { focus.clearFocus(); vm.search(it) }
                     )
                     "empty" -> if (!state.live && settings.apiDirect) EmptyState(
@@ -576,10 +579,11 @@ private fun SortMenu(current: SortMode, onSort: (SortMode) -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SearchIdle(recent: List<HistoryEntry>, onSearch: (String) -> Unit) {
+private fun SearchIdle(recent: List<HistoryEntry>, preguntar: @Composable () -> Unit, onSearch: (String) -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Margen, vertical = 20.dp)
     ) {
+        preguntar()
         Row(
             Modifier
                 .fillMaxWidth()

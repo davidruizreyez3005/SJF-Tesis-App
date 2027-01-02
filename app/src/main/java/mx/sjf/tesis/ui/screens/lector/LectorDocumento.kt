@@ -145,9 +145,9 @@ fun LectorDocumento(
                         } else {
                             IconButton(onClick = onDownload) { Icon(Icons.Outlined.Download, "Descargar PDF") }
                         }
-                        IconButton(onClick = ::compartir) { Icon(Icons.Outlined.Share, "Compartir") }
+                        IconButton(onClick = { compartir() }) { Icon(Icons.Outlined.Share, "Compartir") }
                     }
-                    IconButton(onClick = ::abrirOficial) {
+                    IconButton(onClick = { abrirOficial() }) {
                         Icon(Icons.AutoMirrored.Outlined.OpenInNew, "Ver en el sitio oficial")
                     }
                 }
@@ -155,13 +155,13 @@ fun LectorDocumento(
 
                 Box(Modifier.weight(1f)) {
                     when {
-                        c != null -> Texto(c, exportando, onDownload, ::abrirOficial)
+                        c != null -> Texto(c, exportando, onDownload, { abrirOficial() })
                         lectura is Lectura.Fallo -> Aviso(
                             "No se pudo abrir el documento",
                             "Revisa tu conexión a internet. También puedes consultarlo en el sitio oficial.",
                             cargando = false,
                             onRetry = onRetry,
-                            onOficial = ::abrirOficial
+                            onOficial = { abrirOficial() }
                         )
                         else -> Aviso(
                             "Obteniendo el documento…",

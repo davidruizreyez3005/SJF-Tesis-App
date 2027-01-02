@@ -1,8 +1,19 @@
-# SJF Tesis v2.11.0
+# SJF Tesis v2.12.0
 
 App Android para consultar el Semanario Judicial de la Federación y las sentencias del Poder Judicial de la Federación.
 
-## Novedades de esta versión (2.11.0)
+## Novedades de esta versión (2.12.0)
+
+### 💬 Preguntar a Claude
+Para cuando no sabes con qué términos buscar. Está arriba en **Buscar**:
+1. **Describe tu asunto** con tus palabras, en español o en inglés, y toca «Abrir Claude»
+2. Claude te hace preguntas si hace falta y te da una lista de búsquedas. **Copia su respuesta y pégala** en la app, o compártela con SJF Tesis
+3. Toca **Buscar todas**: la app consulta tesis y sentencias. Si una frase exacta no aparece en sentencias, prueba con las palabras cercanas
+4. Toca **Enviar resultados a Claude** para saber cuáles te ayudan, cuáles te perjudican y qué buscar después
+
+Funciona con la app de Claude y tu propia cuenta; si no la tienes instalada, se abre claude.ai. La app no se conecta con Anthropic ni pide claves: solo comparte el texto cuando tú tocas el botón. La descripción de tu asunto se queda en el teléfono, fuera de las copias de seguridad, y se borra con «Borrar». No escribas nombres ni datos personales, y lee cada documento completo antes de citarlo.
+
+## Novedades de la versión 2.11.0
 
 ### ⚖️ Búsqueda de sentencias
 - En **Buscar** hay ahora un selector **Tesis | Sentencias**. Sentencias consulta el Buscador de Sentencias (SISE) del Poder Judicial de la Federación, con más de 11 millones de sentencias de juzgados y tribunales federales

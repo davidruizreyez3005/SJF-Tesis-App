@@ -189,7 +189,7 @@ fun DetailSheet(
                         body = "La SCJN aún no publica el texto de esta tesis en su servicio de consulta. " +
                             "Es común en tesis recién publicadas; puedes revisar el documento en el sitio oficial.",
                         actionLabel = "Ver en el sitio oficial",
-                        onAction = ::openOriginal
+                        onAction = { openOriginal() }
                     )
                 }
 
@@ -234,7 +234,7 @@ fun DetailSheet(
                     Modifier.fillMaxWidth()
                         .clip(FormaControl)
                         .border(1.dp, MaterialTheme.colorScheme.outline, FormaControl)
-                        .clickable(onClick = ::openOriginal)
+                        .clickable(onClick = { openOriginal() })
                         .padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
